@@ -551,7 +551,7 @@ async function pull(force){
   const pn=normPer(pe);
   const nz=pz===undefined?(S.prices||[]):Object.values(pz||{}).filter(x=>x&&x.items);
   const ch=JSON.stringify([nb,nc,m||{}])!==JSON.stringify([S.bills,S.cpays,memb])||JSON.stringify([nn,gm||{}])!==JSON.stringify([S.nights,S.games||{}])||JSON.stringify([gn,cn])!==JSON.stringify([S.gin,S.comps])||JSON.stringify(pn)!==JSON.stringify(S.per||null)||JSON.stringify(bg&&ME!==null?{[cpOf(ME)]:bg}:{})!==JSON.stringify(S.budgets||{})||JSON.stringify(nz)!==JSON.stringify(S.prices||[]);
-  S.prices=nz;S.bills=nb;S.cpays=nc;S.nights=nn;S.games=gm||{};S.gin=gn;S.comps=cn;S.per=pn;S.budgets=bg&&ME!==null?{[cpOf(ME)]:bg}:{};memb=m||{};lastSync=new Date();save();
+  S.prices=nz;S.bills=nb;S.cpays=nc;S.nights=nn;S.games=gm||{};S.gin=gn;S.comps=cn;S.per=pn;S.budgets=bg&&ME!==null?{[cpOf(ME)]:bg}:{};memb=m||{};lastSync=new Date();save();shMigrate();
   pres=pr||{};const pc=setChat(cht,sn,rv,rc),on=P.map((_,i)=>isOn(i)?1:0).join(""),oc=on!==lastOn;lastOn=on;fabUpd();
   sweep();const was=live;live=true;ready=true;
   if(chatOpen&&(pc||oc))updateChat();if(ch||pc||oc||!was)uiRefresh();
@@ -1250,14 +1250,23 @@ function pExpPage(){
 
 /* ---- Bill by Shop: itemised bills (general expense) + shared price check ---- */
 const lastGst=()=>{try{const v=localStorage.getItem("squadgst");return v===null?8:(+v||0)}catch(e){return 8}};
-const shIt=(it,g)=>{const q=Math.max(1,+it.q||1),gr=it.ex?0:(+g||0)/100,v=+it.pr||0;let line,uh,u;
- if(it.pm=="bill"){line=v;uh=line/q;u=uh/(1+gr)}else{u=v;uh=u*(1+gr);line=uh*q}
- return{...it,q,u:+u.toFixed(4),uh:+uh.toFixed(4),p:+line.toFixed(2)}};
+const UOMS=["KG","NOS","CASE","DOZ"],lastUom=()=>{try{const v=localStorage.getItem("squaduom");return UOMS.includes(v)?v:"NOS"}catch(e){return "NOS"}};
+const shIt=(it,g)=>{const q=+Math.max(0.001,+it.q||1).toFixed(3),gr=it.ex?0:(+g||0)/100,v=+it.pr||0;let line,uh,u;
+ if(it.pm=="bill"){line=v;uh=line/q;u=uh/(1+gr)}
+ else if(it.pm=="net"){/* net amount = line amount before GST, as printed on the bill; GST (from bill if given) is added on top */
+  u=v/q;const hasGt=!it.ex&&it.gt!==undefined&&it.gt!==null&&it.gt!=="";line=v+(it.ex?0:hasGt?(+it.gt||0):v*gr);uh=line/q}
+ else{u=v;uh=u*(1+gr);line=uh*q}
+ return{...it,q,uom:UOMS.includes(it.uom)?it.uom:"NOS",u:+u.toFixed(4),uh:+uh.toFixed(4),p:+line.toFixed(2)}};
 function shCalc(x){const items=(x.sitems||[]).map(it=>shIt(it,x.gstPct)),tot=+sum(items.map(i=>i.p)).toFixed(2),sub=+sum(items.map(i=>i.u*i.q)).toFixed(2);return{items,tot,sub,gst:+(tot-sub).toFixed(2)}}
-function shItemsHtml(r){return r.items.length?r.items.map((it,k)=>`<div class="li" onclick="shItemSheet(${k})" style="cursor:pointer"><span>${esc(it.n||"Item")}${it.q>1?` <small>×${it.q}</small>`:""}<br><small>Unit ${f(it.uh)} incl. GST${it.ex?" · no GST":""}</small></span><span style="display:flex;gap:8px;align-items:center"><b>${mh(it.p)}</b><span class="mu">›</span></span></div>`).join(""):'<div class="li mu">No items yet. Tap Add item below.</div>'}
-function shPrevHtml(r,x){const rc=+x.recTotal||0;
- return `<div class="li"><span>Items before GST</span><b>${mh(r.sub)}</b></div><div class="li"><span>GST</span><b>${mh(r.gst)}</b></div><div class="li"><b>Bill total</b><b>${mh(r.tot)}</b></div>`
- +(rc>0?(Math.abs(r.tot-rc)<=0.011?`<div class="li"><span>Bill total ${f(rc)}</span><b class="pos">Matches ✓</b></div>`:`<div class="li"><span>Bill total ${f(rc)}</span><b class="neg">${r.tot>rc?"+":"−"}${f(Math.abs(r.tot-rc))} difference</b></div>`):'<div class="li mu">Enter the bill total above to verify the items.</div>')}
+function shItemsHtml(r){return r.items.length?r.items.map((it,k)=>`<div class="li" onclick="shItemSheet(${k})" style="cursor:pointer"><span>${esc(it.n||"Item")}<small>× ${it.q} ${esc(it.uom||"NOS")}</small><br><small>Unit ${f(it.u)} ex GST · ${f(it.uh)} incl. GST${it.ex?" · no GST":""}</small></span><span style="display:flex;gap:8px;align-items:center"><b>${mh(it.p)}</b><span class="mu">›</span></span></div>`).join(""):'<div class="li mu">No items yet. Tap Add item below.</div>'}
+function shPrevHtml(r,x){const rc=+x.recTotal||0,d=r.tot-rc;
+ let v=`<div class="li"><span>Items total (incl. GST)</span><b>${mh(r.tot)}</b></div><div class="li"><span><small>of which before GST</small></span><span>${mh(r.sub)}</span></div><div class="li"><span><small>of which GST</small></span><span>${mh(r.gst)}</span></div>`;
+ if(rc>0){
+  if(Math.abs(d)<=0.011)v+=`<div class="li"><span>Bill total ${f(rc)}</span><b class="pos">Matches ✓</b></div>`;
+  else{v+=`<div class="li"><span>Bill total ${f(rc)}</span><b class="neg">${d>0?"+":"−"}${f(Math.abs(d))} difference</b></div>`;
+   if(d<0&&r.gst>0.01&&Math.abs(Math.abs(d)-r.gst)<=0.02)v+=`<div class="li mu" style="font-size:13px">The difference equals the GST (${f(r.gst)}). The prices were probably entered before GST: use “Unit price (no GST)” for those items, or check the GST %.</div>`}
+ }else v+='<div class="li mu">Enter the bill total above to verify the items.</div>';
+ return v}
 function shRefresh(){const a=document.getElementById("shil"),b=document.getElementById("pspv");if(!pset||pset.mode!="bill")return;const r=shCalc(pset);if(a)a.innerHTML=shItemsHtml(r);if(b)b.innerHTML=shPrevHtml(r,pset)}
 function shBody(x,catRow,newCatRow){
  const r=shCalc(x);
@@ -1274,56 +1283,62 @@ function shBody(x,catRow,newCatRow){
  <div class="sh">Check</div><div class="l" id="pspv">${shPrevHtml(r,x)}</div>`;
 }
 let shL=[];
-function pastShopItems(){const seen={},o=[];[...(S.prices||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).forEach(r=>arr(r.items).forEach(it=>{const n=(it.n||"").trim(),k=n.toLowerCase();if(n&&!seen[k]){seen[k]=1;o.push({n,uh:+it.uh||0})}}));return o}
+function pastShopItems(){const seen={},o=[];[...(S.prices||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).forEach(r=>arr(r.items).forEach(it=>{const n=(it.n||"").trim(),k=n.toLowerCase();if(n&&!seen[k]){seen[k]=1;o.push({n,uh:+it.uh||0,uom:it.uom||"NOS"})}}));return o}
 function shSug(){
  const q=((pset&&pset.it&&pset.it.n)||"").trim().toLowerCase(),e=document.getElementById("pils");if(!e)return;
  shL=q?pastShopItems().filter(x=>x.n.toLowerCase().includes(q)&&x.n.toLowerCase()!==q).sort((a,b)=>starts(a.n,q)-starts(b.n,q)).slice(0,40):[];
  e.style.display=shL.length?"block":"none";
- e.innerHTML=shL.map((x,i)=>`<div class="li" onclick="pickShItem(${i})" style="cursor:pointer;min-height:44px"><span>${esc(x.n)}</span><span class="mu">${mh(x.uh)}</span></div>`).join("");
+ e.innerHTML=shL.map((x,i)=>`<div class="li" onclick="pickShItem(${i})" style="cursor:pointer;min-height:44px"><span>${esc(x.n)}</span><span class="mu">${mh(x.uh)} / ${esc(x.uom)}</span></div>`).join("");
 }
-function pickShItem(i){const x=shL[i];if(!x)return;pset.it.n=x.n;perRender();setTimeout(()=>{const e=document.getElementById("shpr");if(e)e.focus()},80)}
+function pickShItem(i){const x=shL[i];if(!x)return;pset.it.n=x.n;pset.it.uom=x.uom||pset.it.uom;perRender();setTimeout(()=>{const e=document.getElementById("shpr");if(e)e.focus()},80)}
 function shItemSheet(k){
  const it=k>=0?pset.sitems[k]:null;
- pset.it={k,n:it?it.n:"",pm:it?(it.pm||"unit"):"unit",pr:it?String(it.pr):"",q:it?it.q||1:1,ex:it?!!it.ex:false};
+ pset.it={k,n:it?it.n:"",pm:it?(it.pm||"unit"):"unit",pr:it?String(it.pr):"",q:it?it.q||1:1,ex:it?!!it.ex:false,uom:it&&UOMS.includes(it.uom)?it.uom:(it?"NOS":lastUom()),gt:it&&it.gt!==undefined&&it.gt!==null?String(it.gt):""};
  perRender();if(k<0)setTimeout(()=>{const e=document.getElementById("pisn");if(e)e.focus()},80);
 }
-const shItDer=()=>{const s=pset.it;if(!(+s.pr>0))return "Enter the price to see the unit price with GST.";const c=shIt(s,pset.gstPct);return `Unit price incl. GST: <b>${mh(c.uh)}</b><br>Unit price ex GST: <b>${mh(c.u)}</b><br>Line total incl. GST: <b>${mh(c.p)}</b>`};
+const shItDer=()=>{const s=pset.it;if(!(+s.pr>0))return "Enter the price to see the unit price with GST.";const c=shIt(s,pset.gstPct);return `Unit price: <b>${f(c.u)}</b> ex GST · <b>${f(c.uh)}</b> incl. GST per ${esc(c.uom)}<br>GST on line: <b>${f(c.p-c.u*c.q)}</b> · Line total incl. GST: <b>${mh(c.p)}</b>`};
 function shItTot(){const a=document.getElementById("pitd");if(a)a.innerHTML=shItDer()}
 function shSaveItem(next){
  const s=pset.it,n=(s.n||"").trim();
  if(!n)return showNotice("Enter the item name.");
  if(!(+s.pr>0))return showNotice("Enter the price.");
- const it={n,q:Math.max(1,+s.q||1),pm:s.pm,pr:+s.pr,ex:!!s.ex};
+ const it={n,q:+Math.max(0.001,+s.q||1).toFixed(3),pm:s.pm,pr:+s.pr,ex:!!s.ex,uom:UOMS.includes(s.uom)?s.uom:"NOS"};
+ if(s.pm=="net"&&!s.ex&&s.gt!==""&&s.gt!==undefined&&+s.gt>=0)it.gt=+s.gt;
+ try{localStorage.setItem("squaduom",it.uom)}catch(e){}
  if(s.k<0)pset.sitems.push(it);else pset.sitems[s.k]=it;
- if(next){pset.it={k:-1,n:"",pm:s.pm,pr:"",q:1,ex:false};perRender();setTimeout(()=>{const e=document.getElementById("pisn");if(e)e.focus()},80)}else{pset.it=null;perRender()}
+ if(next){pset.it={k:-1,n:"",pm:s.pm,pr:"",q:1,ex:false,uom:s.uom,gt:""};perRender();setTimeout(()=>{const e=document.getElementById("pisn");if(e)e.focus()},80)}else{pset.it=null;perRender()}
 }
 function shItemPageHtml(){
- const s=pset.it,unit=s.pm!="bill";
+ const s=pset.it,unit=s.pm=="unit";
  return `<div class="fp" style="z-index:65"><div class="w pw">${headB('style="margin-top:6px" onclick="pset.it=null;perRender()"','‹ Back',s.k<0?"Add item":"Edit item",esc((pset.note||"").trim()||"Bill by shop")+" · GST "+(+pset.gstPct||0)+"%")}
  <div style="position:relative"><div class="l vis"><div class="li"><span>Item</span><input id="pisn" autocomplete="off" placeholder="Type an item" value="${esc(s.n)}" oninput="pset.it.n=this.value;shSug()"></div></div><div id="pils" class="dd"></div></div>
- <div class="sh">Price</div>${seg([["unit","Unit price (no GST)"],["bill","Bill price (incl. GST)"]],s.pm,"((v)=>{pset.it.pm=v;perRender()})")}
- <div class="l" style="margin-top:10px"><div class="li"><span>${unit?"Unit price, no GST":"Bill price, incl. GST"}</span><input id="shpr" type="number" inputmode="decimal" step="any" placeholder="0" value="${esc(s.pr)}" oninput="pset.it.pr=this.value;shItTot()"></div>
- <div class="li"><span>Quantity</span><span class="step"><button class="pill" onclick="pset.it.q=Math.max(1,pset.it.q-1);perRender()">−</button><b>${s.q}</b><button class="pill" onclick="pset.it.q++;perRender()">+</button></span></div>
- <div class="li"><span>No GST on this item</span>${sw(s.ex,"pset.it.ex=this.checked;shItTot()")}</div>
+ <div class="sh">Unit of measurement</div>${seg(UOMS.map(u=>[u,u]),s.uom,"((v)=>{pset.it.uom=v;perRender()})")}
+ <div class="sh">Price</div>${seg([["unit","Unit ex GST"],["bill","Bill incl. GST"],["net","Net ex GST"]],s.pm,"((v)=>{pset.it.pm=v;perRender()})")}
+ <div class="l" style="margin-top:10px"><div class="li"><span>${s.pm=="net"?"Net amount, ex GST":unit?"Unit price, no GST":"Bill price, incl. GST"}</span><input id="shpr" type="number" inputmode="decimal" step="any" placeholder="0" value="${esc(s.pr)}" oninput="pset.it.pr=this.value;shItTot()"></div>
+ <div class="li"><span>Quantity (${esc(s.uom)})</span><span class="step"><button class="pill" onclick="pset.it.q=Math.max(1,Math.ceil(+pset.it.q||1)-1);perRender()">−</button><input type="number" inputmode="decimal" step="any" min="0" value="${esc(s.q)}" style="width:64px;text-align:center" oninput="pset.it.q=this.value;shItTot()"><button class="pill" onclick="pset.it.q=Math.floor(+pset.it.q||0)+1;perRender()">+</button></span></div>
+ <div class="li"><span>No GST on this item</span>${sw(s.ex,"pset.it.ex=this.checked;pset.it.gt='';perRender()")}</div>
+ ${s.pm=="net"&&!s.ex?`<div class="li"><span>GST amount on bill (optional)</span><input type="number" inputmode="decimal" step="any" placeholder="auto" value="${esc(s.gt)}" oninput="pset.it.gt=this.value;shItTot()"></div>`:""}
  <div class="li"><span class="mu" id="pitd">${shItDer()}</span></div></div>
- <div class="mu" style="margin:6px 12px">${unit?"Bill price is worked out as unit price + GST, times quantity.":"Bill price is the full line amount on the bill, for all units."}</div>
+ <div class="mu" style="margin:6px 12px">${s.pm=="net"?"Net amount is the line amount before GST, for all units, as printed on the bill. GST is added on top (type the GST from the bill to match it exactly, or leave blank to calculate it).":unit?"Bill price is worked out as unit price + GST, times quantity.":"Bill price is the full line amount incl. GST, for all units."}</div>
  <div class="row2" style="margin-top:16px">${s.k<0?`<button class="btn sec" onclick="shSaveItem(true)">Add &amp; next</button>`:`<button class="btn red" onclick="pset.sitems.splice(${s.k},1);pset.it=null;perRender()">Delete</button>`}<button class="btn" onclick="shSaveItem(false)">${s.k<0?"Add":"Save"}</button></div></div></div>`;
 }
 function shPublish(e,wasShop){
  const key=cpOf(ME)+"_"+e.id;
- if(e.shop){const rec={key,date:e.date,place:(e.note||"").trim(),items:arr(e.items).map(it=>({n:it.n,uh:+(+it.uh).toFixed(4),q:it.q||1}))};
+ if(e.shop){const rec={key,date:e.date,place:(e.note||"").trim(),items:arr(e.items).map(it=>({n:it.n,u:+(+it.u).toFixed(4),uh:+(+it.uh).toFixed(4),q:it.q||1,uom:it.uom||"NOS"}))};
   S.prices=(S.prices||[]).filter(x=>x.key!=key);S.prices.push(rec);save();wr("PUT","prices/"+key,rec)}
  else if(wasShop){S.prices=(S.prices||[]).filter(x=>x.key!=key);save();wr("DELETE","prices/"+key)}
 }
+let shMig={};
+function shMigrate(){if(ME===null)return;const c=cpOf(ME);per().exp.filter(e=>e.shop).forEach(e=>{const key=c+"_"+e.id;if(shMig[key])return;const r=(S.prices||[]).find(x=>x.key==key);if(r&&arr(r.items).some(it=>it.u==null)){shMig[key]=1;shPublish(e,false)}})}
 /* price check: every shop bill from every couple, grouped by item, then by place */
 let pq="",pxo={},pxL=[];
 function priceData(){
  const map={};
  (S.prices||[]).forEach(r=>arr(r.items).forEach(it=>{
-  const k=(it.n||"").trim().toLowerCase().replace(/\s+/g," "),pl=(r.place||"").trim();
-  if(!k||!pl||!(+it.uh>0))return;
-  const g=map[k]=map[k]||{k,n:it.n.trim(),places:{}},pk=pl.toLowerCase(),p=g.places[pk]=g.places[pk]||{place:pl,h:[]};
-  p.h.push({date:r.date||"",uh:+it.uh,key:r.key||""});
+  const nm=(it.n||"").trim().toLowerCase().replace(/\s+/g," "),pl=(r.place||"").trim(),um=UOMS.includes(it.uom)?it.uom:"NOS",k=nm+"|"+um.toLowerCase();
+  if(!nm||!pl||!(+it.uh>0))return;
+  const g=map[k]=map[k]||{k,n:it.n.trim(),uom:um,places:{}},pk=pl.toLowerCase(),p=g.places[pk]=g.places[pk]||{place:pl,h:[]};
+  p.h.push({date:r.date||"",uh:+it.uh,u:it.u==null?null:+it.u,key:r.key||""});
  }));
  return Object.values(map).map(g=>{
   const ps=Object.values(g.places).map(p=>{p.h.sort((a,b)=>b.date.localeCompare(a.date)||b.key.localeCompare(a.key));p.cur=p.h[0];return p}).sort((a,b)=>b.cur.date.localeCompare(a.cur.date)||b.cur.key.localeCompare(a.cur.key));
@@ -1333,21 +1348,30 @@ function priceData(){
 }
 function pxTgl(g,p){const k=g+"-"+p;pxo[k]=!pxo[k];priceRes()}
 function priceResHtml(){
- const q=pq.trim().toLowerCase();let all=priceData();
+ const q=pq.trim().toLowerCase(),all=priceData();
  if(!all.length)return emptyS("bill","No prices yet","Add a Bill by Shop expense in Personal budget and its item prices show up here");
- if(q)all=all.filter(g=>g.k.includes(q)||g.ps.some(p=>p.place.toLowerCase().includes(q)));
- if(!all.length)return emptyS("bill","No matches","Try a different item or shop name");
- const shown=all.slice(0,40);pxL=shown;
- return shown.map((g,gi)=>`<div class="l" style="margin-top:12px"><div class="li"><b>${esc(g.n)}</b><small class="mu">${g.ps.length} place${g.ps.length==1?"":"s"} · incl. GST</small></div>`
-  +g.ps.map((p,pi)=>{const low=g.lo>=0&&p.cur.uh<=g.lo+0.004,open=!!pxo[gi+"-"+pi];
-   return `<div class="li" onclick="pxTgl(${gi},${pi})" style="cursor:pointer;${low?"background:rgba(52,199,89,.16);border-left:4px solid var(--grn);":""}"><span><b>${esc(p.place)}</b>${low?'<span class="cp" style="background:var(--grn);color:#fff">Lowest</span>':""}<br><small>${esc(dayLabel(p.cur.date))}${p.h.length>1?` · ${p.h.length} entries ${open?"▴":"▾"}`:""}</small></span><b class="${low?"pos":""}">${mh(p.cur.uh)}</b></div>`
-   +(open?p.h.slice(1).map(h=>`<div class="li mu" style="padding-left:28px"><span><small>${esc(dayLabel(h.date))}</small></span><span>${mh(h.uh)}</span></div>`).join(""):"");
-  }).join("")+`</div>`).join("")+(all.length>shown.length?`<div class="mu" style="margin:12px 14px">Showing ${shown.length} of ${all.length} items. Search to narrow down.</div>`:"")
-  +'<div class="mu" style="margin:12px 14px">Latest price at each shop is shown first. The lowest current price is highlighted. Tap a shop to see its older prices.</div>';
+ const m={};
+ all.forEach(g=>g.ps.forEach(p=>{const pk=p.place.toLowerCase(),s=m[pk]=m[pk]||{place:p.place,rows:[]};s.rows.push({g,p})}));
+ let shops=Object.values(m).map(s=>{
+  if(q&&!s.place.toLowerCase().includes(q))s.rows=s.rows.filter(r=>r.g.k.includes(q));
+  s.rows.sort((a,b)=>b.p.cur.date.localeCompare(a.p.cur.date)||a.g.n.localeCompare(b.g.n));
+  s.last=s.rows.length?s.rows[0].p.cur.date:"";return s}).filter(s=>s.rows.length)
+  .sort((a,b)=>b.last.localeCompare(a.last)||a.place.localeCompare(b.place));
+ if(!shops.length)return emptyS("bill","No matches","Try a different item or shop name");
+ const total=shops.length;shops=shops.slice(0,30);pxL=shops;
+ const px=(u,uh,lowCls)=>`<span style="text-align:right;white-space:nowrap">${u==null?'<span class="mu">–</span>':f(u)} · <b class="${lowCls||""}">${f(uh)}</b></span>`;
+ return shops.map((s,si)=>`<div class="l" style="margin-top:12px"><div class="li"><b>${esc(s.place)}</b><small class="mu" style="white-space:nowrap">Ex GST · Incl. GST</small></div>`
+  +s.rows.map((r,ri)=>{const g=r.g,p=r.p,low=g.lo>=0&&p.cur.uh<=g.lo+0.004,open=!!pxo[si+"-"+ri];
+   let other="";if(g.lo>=0&&!low){const lp=g.ps.find(z=>z.cur.uh<=g.lo+0.004);if(lp)other=` · Lowest: ${esc(lp.place)} ${f(g.lo)}`}
+   return `<div class="li" onclick="pxTgl(${si},${ri})" style="cursor:pointer;${low?"background:rgba(52,199,89,.16);border-left:4px solid var(--grn);":""}"><span><b>${esc(g.n)}</b><span class="cp">${esc(g.uom)}</span>${low?'<span class="cp" style="background:var(--grn);color:#fff">Lowest</span>':""}<br><small>${esc(dayLabel(p.cur.date))} · per ${esc(g.uom)}${p.h.length>1?` · ${p.h.length} entries ${open?"▴":"▾"}`:""}${other}</small></span>${px(p.cur.u,p.cur.uh,low?"pos":"")}</div>`
+   +(open?p.h.slice(1).map(h=>`<div class="li mu" style="padding-left:28px"><span><small>${esc(dayLabel(h.date))}</small></span>${px(h.u,h.uh)}</div>`).join(""):"");
+  }).join("")+`</div>`).join("")
+  +(total>shops.length?`<div class="mu" style="margin:12px 14px">Showing ${shops.length} of ${total} shops. Search to narrow down.</div>`:"")
+  +'<div class="mu" style="margin:12px 14px">Grouped by shop, latest prices first. Green marks the shop with the lowest current price for that item. Tap an item to see its older prices at that shop.</div>';
 }
 function priceRes(){const e=document.getElementById("pres");if(e)e.innerHTML=priceResHtml()}
 function pricePage(){
- return headB(` style="margin-top:6px" onclick="go('dash')"`,"‹ Overview","Price check","Unit price incl. GST · shared by everyone")
+ return headB(` style="margin-top:6px" onclick="go('dash')"`,"‹ Overview","Price check","Unit prices by shop · shared by everyone")
   +`<div class="l"><div class="li"><span>Search</span><input id="pq" type="search" autocomplete="off" placeholder="Item or shop" value="${esc(pq)}" oninput="pq=this.value;pxo={};priceRes()"></div></div><div id="pres">${priceResHtml()}</div>`;
 }
 
