@@ -544,13 +544,14 @@ async function fget(path,q){const r=await fetch(`${DBU}/${path}.json${q?"?"+q:""
 async function pull(force){
  if(inflight>0&&!force)return;
  try{
-  const[b,c,m,pr,cht,bg,nt,gm,gx,cx,sn,pe,rv,rc]=await Promise.all([fget("bills"),fget("cpays"),fget("members"),fget("presence"),fget("chat",CHQ),ME===null?null:fget("budgets/"+cpOf(ME)),fget("nights"),fget("games"),fget("ginmatches"),fget("comps"),fget("seen"),ME===null?null:fget("personal/"+cpOf(ME)),fget("rsvp"),fget("react")]);
+  const[b,c,m,pr,cht,bg,nt,gm,gx,cx,sn,pe,rv,rc,pz]=await Promise.all([fget("bills"),fget("cpays"),fget("members"),fget("presence"),fget("chat",CHQ),ME===null?null:fget("budgets/"+cpOf(ME)),fget("nights"),fget("games"),fget("ginmatches"),fget("comps"),fget("seen"),ME===null?null:fget("personal/"+cpOf(ME)),fget("rsvp"),fget("react"),fget("prices").catch(()=>undefined)]);
   const nb=Object.values(b||{}).map(normB).sort((x,y)=>y.id-x.id),nc=Object.values(c||{}).map(normP).sort((x,y)=>x.id-y.id);
   const nn=Object.values(nt||{}).filter(Boolean).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||a.id-b.id);
   const gn=Object.values(gx||{}).filter(Boolean).map(normGin).sort((a,b)=>a.id-b.id),cn=Object.values(cx||{}).filter(Boolean).sort((a,b)=>a.id-b.id);
   const pn=normPer(pe);
-  const ch=JSON.stringify([nb,nc,m||{}])!==JSON.stringify([S.bills,S.cpays,memb])||JSON.stringify([nn,gm||{}])!==JSON.stringify([S.nights,S.games||{}])||JSON.stringify([gn,cn])!==JSON.stringify([S.gin,S.comps])||JSON.stringify(pn)!==JSON.stringify(S.per||null)||JSON.stringify(bg&&ME!==null?{[cpOf(ME)]:bg}:{})!==JSON.stringify(S.budgets||{});
-  S.bills=nb;S.cpays=nc;S.nights=nn;S.games=gm||{};S.gin=gn;S.comps=cn;S.per=pn;S.budgets=bg&&ME!==null?{[cpOf(ME)]:bg}:{};memb=m||{};lastSync=new Date();save();
+  const nz=pz===undefined?(S.prices||[]):Object.values(pz||{}).filter(x=>x&&x.items);
+  const ch=JSON.stringify([nb,nc,m||{}])!==JSON.stringify([S.bills,S.cpays,memb])||JSON.stringify([nn,gm||{}])!==JSON.stringify([S.nights,S.games||{}])||JSON.stringify([gn,cn])!==JSON.stringify([S.gin,S.comps])||JSON.stringify(pn)!==JSON.stringify(S.per||null)||JSON.stringify(bg&&ME!==null?{[cpOf(ME)]:bg}:{})!==JSON.stringify(S.budgets||{})||JSON.stringify(nz)!==JSON.stringify(S.prices||[]);
+  S.prices=nz;S.bills=nb;S.cpays=nc;S.nights=nn;S.games=gm||{};S.gin=gn;S.comps=cn;S.per=pn;S.budgets=bg&&ME!==null?{[cpOf(ME)]:bg}:{};memb=m||{};lastSync=new Date();save();
   pres=pr||{};const pc=setChat(cht,sn,rv,rc),on=P.map((_,i)=>isOn(i)?1:0).join(""),oc=on!==lastOn;lastOn=on;fabUpd();
   sweep();const was=live;live=true;ready=true;
   if(chatOpen&&(pc||oc))updateChat();if(ch||pc||oc||!was)uiRefresh();
@@ -667,7 +668,7 @@ async function sendChat(){
  pendingMsgs=pendingMsgs.filter(p=>p.id!==id);if(e)e.focus();
 }
 const ago=t=>{if(!t)return"Not seen yet";const m=Math.floor((snow()-t)/60000);return m<1?"Just now":m<60?m+" min ago":m<1440?Math.floor(m/60)+" h ago":new Date(t-off).toLocaleDateString([],{day:"numeric",month:"short"})};
-function uiRefresh(){if(gameOpen&&!gs&&!gset&&!cset&&!gnset)gameRender();if(perOpen&&!pset)perRender();if(tab=="new"&&ME!==null)return;if(sheet)return;render()}
+function uiRefresh(){if(tab=="prices"&&document.activeElement&&document.activeElement.id=="pq")return;if(gameOpen&&!gs&&!gset&&!cset&&!gnset)gameRender();if(perOpen&&!pset)perRender();if(tab=="new"&&ME!==null)return;if(sheet)return;render()}
 function wr(method,path,body){
  inflight++;
  return fetch(`${DBU}/${path}.json`,{method,body:body===undefined?undefined:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error(r.status)}).catch(()=>showNotice("Could not save to the server. Check your connection and try again.")).finally(()=>{inflight--;pull(true)});
@@ -752,6 +753,7 @@ function dash(){
  h+=settleHtml(d)+spendCharts();
  if(mine.length)h+=`<div class="sh">Waiting for confirmation</div><div class="l">${mine.map(p=>payRow(p)).join("")}</div>`;
  h+=`<button class="btn" style="margin-top:14px;padding:18px;font-size:18px" onclick="go('hist')">Bills · ${S.bills.length}</button>`;
+ h+=`<button class="btn sec" style="margin-top:10px;padding:18px;font-size:18px" onclick="pq='';pxo={};go('prices')">Price check · ${priceData().length} items</button>`;
  {const st=budState(tSpend(mk),pbudget());h+=`<button class="btn sec" style="margin-top:10px;padding:18px;font-size:18px" onclick="openPer()">Personal budget${st?` · ${Math.round(st.p*100)}% used`:""}</button>`}
  return h;
 }
@@ -1111,10 +1113,10 @@ function perRender(){
  const old=document.querySelector(".pw"),isFull=pset&&pset.t=="exp",mode=isFull?(pset.it?"item":"exp"):"page";
  if(old){if(pMode==="page")pY=old.scrollTop;else if(pMode==="exp")pExpY=old.scrollTop}
  if(pMode==="page"&&mode==="exp")pExpY=0;
- perov.innerHTML=mode==="item"?pItemPageHtml():mode==="exp"?pExpPage():pset?perSheet():`<div class="w pw">${perPage()}</div><button class="fabx" onclick="expSheet()">+ Add expense</button>`;
+ perov.innerHTML=mode==="item"?(pset.mode==="bill"?shItemPageHtml():pItemPageHtml()):mode==="exp"?pExpPage():pset?perSheet():`<div class="w pw">${perPage()}</div><button class="fabx" onclick="expSheet()">+ Add expense</button>`;
  const nw=document.querySelector(".pw");if(nw)nw.scrollTop=mode==="page"?pY:mode==="exp"?pExpY:0;
  pMode=mode;
- if(pset&&pset.t=="exp"){if(pset.it)piSug();else ppSug()}
+ if(pset&&pset.t=="exp"){if(pset.it)(pset.mode=="bill"?shSug():piSug());else ppSug()}
  fabUpd();
 }
 
@@ -1152,7 +1154,7 @@ function pSplitPrev(){
 }
 let ppL=[],piL=[];
 const starts=(a,q)=>a.toLowerCase().startsWith(q)?0:1;
-function pastSplitPlaces(){const seen={},o=[],add=n=>{n=(n||"").trim();const k=n.toLowerCase();if(n&&n!=="Untitled bill"&&!seen[k]){seen[k]=1;o.push(n)}};per().exp.filter(e=>e.split).forEach(e=>add(e.note));pastPlaces().forEach(add);return o}
+function pastSplitPlaces(){const seen={},o=[],add=n=>{n=(n||"").trim();const k=n.toLowerCase();if(n&&n!=="Untitled bill"&&!seen[k]){seen[k]=1;o.push(n)}};per().exp.filter(e=>e.split||e.shop).forEach(e=>add(e.note));(S.prices||[]).forEach(r=>add(r.place));pastPlaces().forEach(add);return o}
 function pastSplitItems(){const seen={},o=[],add=(n,p)=>{n=(n||"").trim();const k=n.toLowerCase();if(n&&n!=="Item"&&!seen[k]){seen[k]=1;o.push({n,p:+p||0})}};per().exp.filter(e=>e.split).forEach(e=>arr(e.items).forEach(it=>add(it.n,it.p)));pastItems().forEach(x=>add(x.n,x.p));return o}
 function ppSug(){
  const q=((pset&&pset.note)||"").trim().toLowerCase(),e=document.getElementById("ppls");if(!e)return;
@@ -1200,12 +1202,13 @@ function pItemPageHtml(){
  <div class="row2" style="margin-top:16px">${s.k<0?`<button class="btn sec" onclick="pSaveItem(true)">Add &amp; next</button>`:`<button class="btn red" onclick="pset.items.splice(${s.k},1);pset.it=null;perRender()">Delete</button>`}<button class="btn" onclick="pSaveItem(false)">${s.k<0?"Add":"Save"}</button></div></div></div>`;
 }
 function pExpPage(){
- const x=pset,mc=cpOf(ME),p0=2*mc,p1=2*mc+1,isSplit=x.mode=="split";
+ const x=pset,mc=cpOf(ME),p0=2*mc,p1=2*mc+1,isSplit=x.mode=="split",isBill=x.mode=="bill";
  const catRow=catSelect(x.cat,"setExpCat");
  const newCatRow=x.cat==="new"||x.newcat?`<div class="li"><span>New category</span><input id="pncat" placeholder="e.g. Dining, Groceries" value="${esc(x.newcat||"")}" oninput="pset.newcat=this.value"></div>`:"";
  const payPick=`<div class="li col"><div class="mu">Who paid?</div><div class="cp-pick">${[p0,p1].map(i=>`<button class="nb ${x.paidBy===i?"on":""}" style="--c:${COL[mc]}" onclick="pset.paidBy=${i};perRender()">${P[i]}</button>`).join("")}</div></div>`;
  let body="";
- if(!isSplit){
+ if(isBill){body=shBody(x,catRow,newCatRow)}
+ else if(!isSplit){
   body=`<div class="sh">Details</div><div class="l">
    <div class="li"><span>Amount</span><input type="number" inputmode="decimal" step="any" placeholder="0" value="${esc(x.amount||"")}" oninput="pset.amount=this.value"></div>
    ${catRow}${newCatRow}
@@ -1239,10 +1242,113 @@ function pExpPage(){
  }
  return `<div class="fp"><div class="w pw">
   ${headB('style="margin-top:6px" onclick="pset=null;perRender()"','‹ Cancel',x.id?"Edit expense":"Add expense",`${CP[mc]} · counts toward your personal budget`)}
-  ${seg([["gen","General Expense"],["split","Couple Bill Split"]],x.mode,"((v)=>{pset.mode=v;perRender()})")}
+  ${seg([["gen","General Expense"],["split","Couple Bill Split"],["bill","Bill by Shop"]],x.mode,"((v)=>{pset.mode=v;perRender()})")}
   ${body}
   <div class="row2" style="margin-top:16px">${x.id?'<button class="btn red" onclick="delExp()">Delete</button>':`<button class="btn sec" onclick="pset=null;perRender()">Cancel</button>`}<button class="btn" onclick="saveExp()">${x.id?"Save changes":"Save expense"}</button></div>
  </div></div>`;
+}
+
+/* ---- Bill by Shop: itemised bills (general expense) + shared price check ---- */
+const lastGst=()=>{try{const v=localStorage.getItem("squadgst");return v===null?8:(+v||0)}catch(e){return 8}};
+const shIt=(it,g)=>{const q=Math.max(1,+it.q||1),gr=it.ex?0:(+g||0)/100,v=+it.pr||0;let line,uh,u;
+ if(it.pm=="bill"){line=v;uh=line/q;u=uh/(1+gr)}else{u=v;uh=u*(1+gr);line=uh*q}
+ return{...it,q,u:+u.toFixed(4),uh:+uh.toFixed(4),p:+line.toFixed(2)}};
+function shCalc(x){const items=(x.sitems||[]).map(it=>shIt(it,x.gstPct)),tot=+sum(items.map(i=>i.p)).toFixed(2),sub=+sum(items.map(i=>i.u*i.q)).toFixed(2);return{items,tot,sub,gst:+(tot-sub).toFixed(2)}}
+function shItemsHtml(r){return r.items.length?r.items.map((it,k)=>`<div class="li" onclick="shItemSheet(${k})" style="cursor:pointer"><span>${esc(it.n||"Item")}${it.q>1?` <small>×${it.q}</small>`:""}<br><small>Unit ${f(it.uh)} incl. GST${it.ex?" · no GST":""}</small></span><span style="display:flex;gap:8px;align-items:center"><b>${mh(it.p)}</b><span class="mu">›</span></span></div>`).join(""):'<div class="li mu">No items yet. Tap Add item below.</div>'}
+function shPrevHtml(r,x){const rc=+x.recTotal||0;
+ return `<div class="li"><span>Items before GST</span><b>${mh(r.sub)}</b></div><div class="li"><span>GST</span><b>${mh(r.gst)}</b></div><div class="li"><b>Bill total</b><b>${mh(r.tot)}</b></div>`
+ +(rc>0?(Math.abs(r.tot-rc)<=0.011?`<div class="li"><span>Bill total ${f(rc)}</span><b class="pos">Matches ✓</b></div>`:`<div class="li"><span>Bill total ${f(rc)}</span><b class="neg">${r.tot>rc?"+":"−"}${f(Math.abs(r.tot-rc))} difference</b></div>`):'<div class="li mu">Enter the bill total above to verify the items.</div>')}
+function shRefresh(){const a=document.getElementById("shil"),b=document.getElementById("pspv");if(!pset||pset.mode!="bill")return;const r=shCalc(pset);if(a)a.innerHTML=shItemsHtml(r);if(b)b.innerHTML=shPrevHtml(r,pset)}
+function shBody(x,catRow,newCatRow){
+ const r=shCalc(x);
+ return `<div class="sh">Details</div><div class="l vis">
+  <div style="position:relative"><div class="li"><span>Shop</span><input autocomplete="off" placeholder="Type a shop / place" value="${esc(x.note||"")}" oninput="pset.note=this.value;ppSug()"></div><div id="ppls" class="dd"></div></div>
+  ${catRow}${newCatRow}
+  <div class="li"><span>Date</span><input type="date" value="${esc(x.date)}" oninput="pset.date=this.value"></div>
+  <div class="li"><span>GST %</span><input type="number" inputmode="decimal" step="any" placeholder="0" value="${esc(x.gstPct)}" oninput="pset.gstPct=this.value;shRefresh()"></div>
+  <div class="li"><span>Bill total (incl. GST)</span><input type="number" inputmode="decimal" step="any" placeholder="Used to verify" value="${x.recTotal||""}" oninput="pset.recTotal=+this.value;shRefresh()"></div>
+ </div>
+ <div class="mu" style="margin:6px 12px">Counts as a general couple expense. The shop and item names also feed the Price check on the Overview.</div>
+ <div class="sh">Items</div><div class="l" id="shil">${shItemsHtml(r)}</div>
+ <div style="margin-top:10px"><button class="btn sec" onclick="shItemSheet(-1)">+ Add item</button></div>
+ <div class="sh">Check</div><div class="l" id="pspv">${shPrevHtml(r,x)}</div>`;
+}
+let shL=[];
+function pastShopItems(){const seen={},o=[];[...(S.prices||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).forEach(r=>arr(r.items).forEach(it=>{const n=(it.n||"").trim(),k=n.toLowerCase();if(n&&!seen[k]){seen[k]=1;o.push({n,uh:+it.uh||0})}}));return o}
+function shSug(){
+ const q=((pset&&pset.it&&pset.it.n)||"").trim().toLowerCase(),e=document.getElementById("pils");if(!e)return;
+ shL=q?pastShopItems().filter(x=>x.n.toLowerCase().includes(q)&&x.n.toLowerCase()!==q).sort((a,b)=>starts(a.n,q)-starts(b.n,q)).slice(0,40):[];
+ e.style.display=shL.length?"block":"none";
+ e.innerHTML=shL.map((x,i)=>`<div class="li" onclick="pickShItem(${i})" style="cursor:pointer;min-height:44px"><span>${esc(x.n)}</span><span class="mu">${mh(x.uh)}</span></div>`).join("");
+}
+function pickShItem(i){const x=shL[i];if(!x)return;pset.it.n=x.n;perRender();setTimeout(()=>{const e=document.getElementById("shpr");if(e)e.focus()},80)}
+function shItemSheet(k){
+ const it=k>=0?pset.sitems[k]:null;
+ pset.it={k,n:it?it.n:"",pm:it?(it.pm||"unit"):"unit",pr:it?String(it.pr):"",q:it?it.q||1:1,ex:it?!!it.ex:false};
+ perRender();if(k<0)setTimeout(()=>{const e=document.getElementById("pisn");if(e)e.focus()},80);
+}
+const shItDer=()=>{const s=pset.it;if(!(+s.pr>0))return "Enter the price to see the unit price with GST.";const c=shIt(s,pset.gstPct);return `Unit price incl. GST: <b>${mh(c.uh)}</b><br>Unit price ex GST: <b>${mh(c.u)}</b><br>Line total incl. GST: <b>${mh(c.p)}</b>`};
+function shItTot(){const a=document.getElementById("pitd");if(a)a.innerHTML=shItDer()}
+function shSaveItem(next){
+ const s=pset.it,n=(s.n||"").trim();
+ if(!n)return showNotice("Enter the item name.");
+ if(!(+s.pr>0))return showNotice("Enter the price.");
+ const it={n,q:Math.max(1,+s.q||1),pm:s.pm,pr:+s.pr,ex:!!s.ex};
+ if(s.k<0)pset.sitems.push(it);else pset.sitems[s.k]=it;
+ if(next){pset.it={k:-1,n:"",pm:s.pm,pr:"",q:1,ex:false};perRender();setTimeout(()=>{const e=document.getElementById("pisn");if(e)e.focus()},80)}else{pset.it=null;perRender()}
+}
+function shItemPageHtml(){
+ const s=pset.it,unit=s.pm!="bill";
+ return `<div class="fp" style="z-index:65"><div class="w pw">${headB('style="margin-top:6px" onclick="pset.it=null;perRender()"','‹ Back',s.k<0?"Add item":"Edit item",esc((pset.note||"").trim()||"Bill by shop")+" · GST "+(+pset.gstPct||0)+"%")}
+ <div style="position:relative"><div class="l vis"><div class="li"><span>Item</span><input id="pisn" autocomplete="off" placeholder="Type an item" value="${esc(s.n)}" oninput="pset.it.n=this.value;shSug()"></div></div><div id="pils" class="dd"></div></div>
+ <div class="sh">Price</div>${seg([["unit","Unit price (no GST)"],["bill","Bill price (incl. GST)"]],s.pm,"((v)=>{pset.it.pm=v;perRender()})")}
+ <div class="l" style="margin-top:10px"><div class="li"><span>${unit?"Unit price, no GST":"Bill price, incl. GST"}</span><input id="shpr" type="number" inputmode="decimal" step="any" placeholder="0" value="${esc(s.pr)}" oninput="pset.it.pr=this.value;shItTot()"></div>
+ <div class="li"><span>Quantity</span><span class="step"><button class="pill" onclick="pset.it.q=Math.max(1,pset.it.q-1);perRender()">−</button><b>${s.q}</b><button class="pill" onclick="pset.it.q++;perRender()">+</button></span></div>
+ <div class="li"><span>No GST on this item</span>${sw(s.ex,"pset.it.ex=this.checked;shItTot()")}</div>
+ <div class="li"><span class="mu" id="pitd">${shItDer()}</span></div></div>
+ <div class="mu" style="margin:6px 12px">${unit?"Bill price is worked out as unit price + GST, times quantity.":"Bill price is the full line amount on the bill, for all units."}</div>
+ <div class="row2" style="margin-top:16px">${s.k<0?`<button class="btn sec" onclick="shSaveItem(true)">Add &amp; next</button>`:`<button class="btn red" onclick="pset.sitems.splice(${s.k},1);pset.it=null;perRender()">Delete</button>`}<button class="btn" onclick="shSaveItem(false)">${s.k<0?"Add":"Save"}</button></div></div></div>`;
+}
+function shPublish(e,wasShop){
+ const key=cpOf(ME)+"_"+e.id;
+ if(e.shop){const rec={key,date:e.date,place:(e.note||"").trim(),items:arr(e.items).map(it=>({n:it.n,uh:+(+it.uh).toFixed(4),q:it.q||1}))};
+  S.prices=(S.prices||[]).filter(x=>x.key!=key);S.prices.push(rec);save();wr("PUT","prices/"+key,rec)}
+ else if(wasShop){S.prices=(S.prices||[]).filter(x=>x.key!=key);save();wr("DELETE","prices/"+key)}
+}
+/* price check: every shop bill from every couple, grouped by item, then by place */
+let pq="",pxo={},pxL=[];
+function priceData(){
+ const map={};
+ (S.prices||[]).forEach(r=>arr(r.items).forEach(it=>{
+  const k=(it.n||"").trim().toLowerCase().replace(/\s+/g," "),pl=(r.place||"").trim();
+  if(!k||!pl||!(+it.uh>0))return;
+  const g=map[k]=map[k]||{k,n:it.n.trim(),places:{}},pk=pl.toLowerCase(),p=g.places[pk]=g.places[pk]||{place:pl,h:[]};
+  p.h.push({date:r.date||"",uh:+it.uh,key:r.key||""});
+ }));
+ return Object.values(map).map(g=>{
+  const ps=Object.values(g.places).map(p=>{p.h.sort((a,b)=>b.date.localeCompare(a.date)||b.key.localeCompare(a.key));p.cur=p.h[0];return p}).sort((a,b)=>b.cur.date.localeCompare(a.cur.date)||b.cur.key.localeCompare(a.cur.key));
+  const lo=Math.min(...ps.map(p=>p.cur.uh)),hi=Math.max(...ps.map(p=>p.cur.uh));
+  g.ps=ps;g.last=ps[0].cur.date;g.lo=ps.length>1&&hi-lo>0.004?lo:-1;return g;
+ }).sort((a,b)=>b.last.localeCompare(a.last)||a.n.localeCompare(b.n));
+}
+function pxTgl(g,p){const k=g+"-"+p;pxo[k]=!pxo[k];priceRes()}
+function priceResHtml(){
+ const q=pq.trim().toLowerCase();let all=priceData();
+ if(!all.length)return emptyS("bill","No prices yet","Add a Bill by Shop expense in Personal budget and its item prices show up here");
+ if(q)all=all.filter(g=>g.k.includes(q)||g.ps.some(p=>p.place.toLowerCase().includes(q)));
+ if(!all.length)return emptyS("bill","No matches","Try a different item or shop name");
+ const shown=all.slice(0,40);pxL=shown;
+ return shown.map((g,gi)=>`<div class="l" style="margin-top:12px"><div class="li"><b>${esc(g.n)}</b><small class="mu">${g.ps.length} place${g.ps.length==1?"":"s"} · incl. GST</small></div>`
+  +g.ps.map((p,pi)=>{const low=g.lo>=0&&p.cur.uh<=g.lo+0.004,open=!!pxo[gi+"-"+pi];
+   return `<div class="li" onclick="pxTgl(${gi},${pi})" style="cursor:pointer;${low?"background:rgba(52,199,89,.16);border-left:4px solid var(--grn);":""}"><span><b>${esc(p.place)}</b>${low?'<span class="cp" style="background:var(--grn);color:#fff">Lowest</span>':""}<br><small>${esc(dayLabel(p.cur.date))}${p.h.length>1?` · ${p.h.length} entries ${open?"▴":"▾"}`:""}</small></span><b class="${low?"pos":""}">${mh(p.cur.uh)}</b></div>`
+   +(open?p.h.slice(1).map(h=>`<div class="li mu" style="padding-left:28px"><span><small>${esc(dayLabel(h.date))}</small></span><span>${mh(h.uh)}</span></div>`).join(""):"");
+  }).join("")+`</div>`).join("")+(all.length>shown.length?`<div class="mu" style="margin:12px 14px">Showing ${shown.length} of ${all.length} items. Search to narrow down.</div>`:"")
+  +'<div class="mu" style="margin:12px 14px">Latest price at each shop is shown first. The lowest current price is highlighted. Tap a shop to see its older prices.</div>';
+}
+function priceRes(){const e=document.getElementById("pres");if(e)e.innerHTML=priceResHtml()}
+function pricePage(){
+ return headB(` style="margin-top:6px" onclick="go('dash')"`,"‹ Overview","Price check","Unit price incl. GST · shared by everyone")
+  +`<div class="l"><div class="li"><span>Search</span><input id="pq" type="search" autocomplete="off" placeholder="Item or shop" value="${esc(pq)}" oninput="pq=this.value;pxo={};priceRes()"></div></div><div id="pres">${priceResHtml()}</div>`;
 }
 
 function perPage(){
@@ -1277,8 +1383,8 @@ function perPage(){
  h+=`<div class="sh">Fixed monthly expenses · ${mn}</div><div class="l">${p.fixed.length?p.fixed.map(f=>{const active=fixedOn(f,k),isPaid=!!(f.paid&&f.paid[k]);return `<div class="li" onclick="fixSheet(${f.id})" style="cursor:pointer;${active?"":"opacity:.5"}"><span><b>${esc(f.name)}</b><br><small>${esc(catName(f.cat))} · day ${f.day}${f.to&&f.to<ldate().slice(0,7)?" · ended":""}</small></span><span style="display:flex;gap:8px;align-items:center">${active?`<button class="pill ${isPaid?"paid-on":"paid-off"}" onclick="event.stopPropagation();toggleFixPaid(${f.id},'${k}')">${isPaid?"Paid ✓":"Mark paid"}</button>`:""}<b>${mh(+f.amount||0)}</b></span></div>`}).join(""):'<div class="li mu">None yet. Rent, internet, loans and so on.</div>'}</div><div class="mu" style="margin:6px 12px">Paid status resets automatically at the start of every new month.</div><div style="margin-top:10px"><button class="btn sec" onclick="fixSheet()">+ Add fixed expense</button></div>`;
  {const ex=pm_.exp.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.id-a.id),days={};
   ex.forEach(e=>{(days[e.date||"?"]=days[e.date||"?"]||[]).push(e)});
-  const rowOf=e=>{const whoTxt=e.split?`Split (${P[2*mc]} ${f(e.p0||0)} / ${P[2*mc+1]} ${f(e.p1||0)}) · paid by ${P[e.paidBy??e.by??2*mc]}`:"Couple expense";
-   return `<div class="li" onclick="expSheet(${e.id})" style="cursor:pointer"><span><b>${esc(e.note||catName(e.cat))}</b>${e.split?'<span class="cp">split</span>':""}<br><small>${esc(catName(e.cat))} · ${whoTxt}</small></span><b>${mh(+e.amount||0)}</b></div>`};
+  const rowOf=e=>{const whoTxt=e.shop?`Bill · ${arr(e.items).length} item${arr(e.items).length==1?"":"s"}`:e.split?`Split (${P[2*mc]} ${f(e.p0||0)} / ${P[2*mc+1]} ${f(e.p1||0)}) · paid by ${P[e.paidBy??e.by??2*mc]}`:"Couple expense";
+   return `<div class="li" onclick="expSheet(${e.id})" style="cursor:pointer"><span><b>${esc(e.note||catName(e.cat))}</b>${e.split?'<span class="cp">split</span>':""}${e.shop?'<span class="cp">bill</span>':""}<br><small>${esc(catName(e.cat))} · ${whoTxt}</small></span><b>${mh(+e.amount||0)}</b></div>`};
   h+=`<div class="sh" style="display:flex;justify-content:space-between"><span>Expenses · ${mn}</span><span>${mh(sum(ex.map(e=>+e.amount||0)))}</span></div>`;
   h+=ex.length?Object.keys(days).sort().reverse().map(d=>`<div class="mu" style="display:flex;justify-content:space-between;margin:12px 14px 6px;font-weight:600"><span>${dayLabel(d)}</span><span>${mh(sum(days[d].map(e=>+e.amount||0)))}</span></div><div class="l">${days[d].map(rowOf).join("")}</div>`).join(""):'<div class="l"><div class="li mu">No expenses this month.</div></div>'}
  return h;
@@ -1298,19 +1404,28 @@ function setFixCat(v){
 function expSheet(id){
  const e=id?per().exp.find(x=>x.id==id):null,mc=cpOf(ME),p0=2*mc;
  pset={
-  t:"exp",id:e?e.id:0,mode:e&&e.split?"split":"gen",
+  t:"exp",id:e?e.id:0,mode:e&&e.shop?"bill":e&&e.split?"split":"gen",gstPct:e&&e.shop?String(+e.gstPct||0):String(lastGst()),
   amount:e?String(e.amount):"",cat:e?e.cat||0:0,newcat:"",
   date:e?e.date:today(),note:e?e.note||"":"",
   paidBy:e?(e.paidBy!==undefined&&e.paidBy!==null?e.paidBy:(e.by!==undefined&&e.by!==null?e.by:ME)):ME,
   scAmt:e?+e.scAmt||0:0,gstAmt:e?+e.gstAmt||0:0,other:e?+e.other||0:0,recTotal:e?+e.recTotal||0:0,
-  items:e&&e.items?cl(arr(e.items)).map(it=>({...it,w:arr(it.w)})):[],it:null
+  items:e&&e.split&&e.items?cl(arr(e.items)).map(it=>({...it,w:arr(it.w)})):[],sitems:e&&e.shop&&e.items?cl(arr(e.items)):[],it:null
  };
  perRender();
 }
-function saveExp(){
- const isSplit=pset.mode=="split";
+async function saveExp(){
+ const isSplit=pset.mode=="split",isBill=pset.mode=="bill";
  let a=0,spData={split:false};
- if(!isSplit){
+ if(isBill){
+  if(!(pset.note||"").trim())return showNotice("Enter the shop name.");
+  if(!pset.sitems.length)return showNotice("Add at least one item.");
+  if(!(+pset.gstPct>=0))return showNotice("Enter a valid GST % (0 if none).");
+  const r=shCalc(pset),rc=+pset.recTotal||0;a=r.tot;
+  if(!(a>0))return showNotice("Total must be greater than 0.");
+  if(rc>0&&Math.abs(r.tot-rc)>0.011&&!(await showConfirm("Items add up to "+f(r.tot)+" but the bill total is "+f(rc)+" ("+f(Math.abs(r.tot-rc))+" difference). Save anyway?","Totals don't match","Save anyway")))return;
+  try{localStorage.setItem("squadgst",String(+pset.gstPct||0))}catch(e){}
+  spData={split:false,shop:true,items:cl(r.items),gstPct:+pset.gstPct||0,recTotal:rc};
+ }else if(!isSplit){
   a=+pset.amount;if(!(a>0))return showNotice("Enter the amount.");
  }else{
   if(!pset.items.some(i=>+i.p>0))return showNotice("Add at least one item with a price.");
@@ -1323,11 +1438,11 @@ function saveExp(){
  const nc=(pset.newcat||"").trim();
  if(nc){let c=p.cats.find(x=>x.name.toLowerCase()==nc.toLowerCase());if(!c){c={id:pid(),name:nc,limit:0};p.cats.push(c);pput("cats",c)}cat=c.id}
  const e={id:pset.id||pid(),date:dt,cat:cat||0,amount:a,note:(pset.note||"").trim()||(isSplit?"Couple split":""),by:ME,paidBy:pset.paidBy,...spData},i=p.exp.findIndex(x=>x.id==e.id);
- if(i>=0)p.exp[i]=e;else p.exp.push(e);p.exp.sort((x,y)=>y.id-x.id);save();pput("exp",e);
+ const wasShop=i>=0&&!!p.exp[i].shop;if(i>=0)p.exp[i]=e;else p.exp.push(e);p.exp.sort((x,y)=>y.id-x.id);save();pput("exp",e);shPublish(e,wasShop);
  pmo=k;pset=null;perRender();
  const al=budCross(bef,tSpend(k),pbudget(),"personal budget");if(al.length)setTimeout(()=>showNotice(al.join("\n"),"Budget warning"),200);
 }
-async function delExp(){if(!(await showConfirm("Delete this expense?","Delete expense","Delete",true)))return;const p=pcur();p.exp=p.exp.filter(x=>x.id!=pset.id);save();pdel("exp",pset.id);pset=null;perRender()}
+async function delExp(){if(!(await showConfirm("Delete this expense?","Delete expense","Delete",true)))return;const p=pcur(),old=p.exp.find(x=>x.id==pset.id);p.exp=p.exp.filter(x=>x.id!=pset.id);save();pdel("exp",pset.id);if(old&&old.shop)shPublish({id:old.id},true);pset=null;perRender()}
 function catSheet(id){const c=id?per().cats.find(x=>x.id==id):null;pset={t:"cat",id:c?c.id:0,name:c?c.name:"",limit:c&&c.limit?String(c.limit):""};perRender()}
 function saveCat(){
  const n=(pset.name||"").trim();if(!n)return showNotice("Give the category a name.");
@@ -2024,7 +2139,7 @@ function render(){
  if(!ready){v.innerHTML=head("Squad Split","Loading…");nav.innerHTML="";ovl.innerHTML="";return}
  if(ME===null||lg&&lg.mode&&lg.mode.startsWith("chg")){v.innerHTML=loginScreen();nav.innerHTML="";ovl.innerHTML="";fabUpd();return}
  nav.innerHTML=[["dash",`<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>`,"Overview"],["new",`<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>`,"New Bill"],["game",`<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/></svg>`,"Games"],["menu",`<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`,"Menu"]].map(([k,i,l])=>`<button class="${tab==k||(k=="dash"&&tab=="hist")?"on":""}" onclick="go('${k}')"><span>${i}</span>${l}${k=="dash"&&pendMe()?`<em class="bg">${pendMe()}</em>`:""}</button>`).join("");
- v.innerHTML=tab=="dash"?dash():tab=="new"?newBill():tab=="mon"?monthly():tab=="menu"?menuPage():tab=="account"?account():tab=="settings"?appSettingsPage():tab=="analytics"?analyticsPage():tab=="game"?"":hist();
+ v.innerHTML=tab=="dash"?dash():tab=="new"?newBill():tab=="mon"?monthly():tab=="menu"?menuPage():tab=="account"?account():tab=="settings"?appSettingsPage():tab=="analytics"?analyticsPage():tab=="prices"?pricePage():tab=="game"?"":hist();
  const fs=(document.querySelector(".fp .w")||{}).scrollTop||0;
  ovl.innerHTML=sheetHtml();
  const nf=document.querySelector(".fp .w");if(nf)nf.scrollTop=fs;
