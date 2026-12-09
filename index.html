@@ -299,6 +299,13 @@ input:focus,select:focus{color:var(--tx)}
 .rpb button{border:0;background:var(--bg);color:var(--mu);border-radius:50%;width:28px;height:28px;font-size:14px;cursor:pointer}
 .qt{display:block;background:rgba(0,0,0,.12);border-left:3px solid currentColor;border-radius:8px;padding:4px 8px;margin-bottom:5px;font-size:12px;opacity:.85;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qt b{display:block;font-size:11px}
 .cimg{display:block;max-width:220px;width:100%;border-radius:14px;margin-bottom:3px}.cimg.ph{background:rgba(0,0,0,.12);padding:40px 10px;text-align:center;font-size:12px}
+.slipv{position:fixed;inset:0;z-index:120;background:var(--bg);color:var(--tx);display:flex;flex-direction:column}
+.slipbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:.5px solid var(--bd)}
+.slipbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(24px + env(safe-area-inset-bottom,0px));display:flex;align-items:flex-start;justify-content:center}
+.slipbody img{max-width:100%;height:auto;border-radius:12px;display:block}
+.nchoice{display:grid;gap:12px;margin-top:10px}
+.nchoice .menu-tile{min-height:120px;padding:18px 16px}
+.nchoice .menu-tile b{font-size:18px}.nchoice .menu-tile small{font-size:13px}
 .imgv{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}.imgv img{max-width:100%;max-height:100%;object-fit:contain}
 .rxp button:first-child{font-size:13px;font-weight:700;padding:0 10px;width:auto}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -353,7 +360,7 @@ const P=["Appal","Uly","Miu","Raya","Aslan","Reesha"],CP=["Appal & Uly","Miu & R
 function sc2(n){const e=document.querySelector(".w");if(e)e.scrollTop=n}
 function ldate(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 const cpOf=i=>i>>1,mate=i=>i^1,f=n=>{n=Math.abs(n)<0.005?0:+n;return n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})},sum=a=>a.reduce((x,y)=>x+y,0),cl=o=>JSON.parse(JSON.stringify(o));
-let ob=null;
+let ob=null,newMode=null;
 let S={bills:[],cpays:[]},tab="dash",who=0,trip="All",live=false,ME=null,memb={},ready=false,sheet=null,inflight=0,hq="",fails=0,lockUntil=0,lastSync=null,lg=null,slipCache={},mon=ldate().slice(0,7);
 try{const r=JSON.parse(localStorage.getItem("squad3")||"null");if(r){S=r}}catch(e){}
 S.cpays=S.cpays||[];S.nights=S.nights||[];S.games=S.games||{};
@@ -586,8 +593,24 @@ const rd=(c,id)=>wr("DELETE",`${c}/${id}`);
 function resolveMe(){try{const r=localStorage.getItem("squadme");ME=r===null?null:+r}catch(e){ME=null}if(ME!==null&&!D.touched)D.payer=ME}
 async function hp(i,pin){const t=new TextEncoder().encode("squad:"+i+":"+pin);if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest("SHA-256",t);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}let x=0;for(const c of t)x=(x*31+c)>>>0;return "n"+x}
 async function logout(){if(!(await showConfirm("Sign out of "+P[ME]+"?","Sign out","Sign out",true)))return;dropTok();try{localStorage.removeItem("squadme")}catch(e){}ME=null;lg=null;render()}
+function closeSlip(){const d=document.getElementById("slipv");if(d)d.remove()}
 async function viewSlip(id){
- try{if(!slipCache[id])slipCache[id]=await fget("slips/"+id);if(!slipCache[id])return showNotice("Slip not found.");sheet={t:"img",src:slipCache[id]};render()}catch(e){showNotice("Could not load the slip.")}
+ closeSlip();
+ const d=document.createElement("div");d.id="slipv";d.className="slipv";
+ d.innerHTML=`<div class="slipbar"><button class="pill" onclick="closeSlip()">‹ Close</button><b>Payment slip</b><span></span></div><div class="slipbody" id="slipbody"><div class="mu">Loading slip…</div></div>`;
+ document.body.appendChild(d);
+ const body=()=>document.getElementById("slipbody");
+ try{
+  let src=slipCache[id];
+  if(!src){src=await fget("slips/"+id);if(src&&typeof src==="object"){src=src.data||src.src||Object.values(src).find(x=>typeof x==="string")||null}if(src)slipCache[id]=src}
+  const b=body();if(!b)return;
+  if(!src||typeof src!=="string"){b.innerHTML='<div class="mu">Slip not found. It may not have uploaded or was removed.</div>';return}
+  if(!/^data:|^https?:/i.test(src))src="data:image/jpeg;base64,"+src;
+  const img=new Image();img.alt="Payment slip";
+  img.onload=()=>{const b2=body();if(b2){b2.innerHTML="";b2.appendChild(img)}};
+  img.onerror=()=>{const b2=body();if(b2)b2.innerHTML='<div class="mu">This slip image could not be displayed.</div>'};
+  img.src=src;
+ }catch(e){const b=body();if(b)b.innerHTML='<div class="mu">Could not load the slip. Check your connection and try again.</div>'}
 }
 const canAct=(a)=>ME!==null&&cpOf(ME)==cpOf(a),canC=c=>ME!==null&&cpOf(ME)==c;
 
@@ -849,7 +872,16 @@ function newBillOld(){
  return h;
 }
 function pastItems(){const seen={},o=[];S.bills.forEach(b=>b.items.forEach(it=>{const n=(it.n||"").trim(),k=n.toLowerCase();if(n&&!seen[k]){seen[k]=1;const q=+it.q||1,incl=it.pm=="incl",p=+it.p||0;o.push({n,p,unit:r2((incl?p/(1+GST/100):p)/q),unitIncl:r2((incl?p:p*(1+GST/100))/q)})}}));return o}
-function newBill(){return D.v3?newBillV3():newBillOld()}
+function newChoice(){
+ return head("New",`What are you adding?`)+`<div class="nchoice">
+  <button class="menu-tile" onclick="pickNew('squad')"><span class="menu-icon">⇄</span><b>Squad Split</b><small>Split a bill between the squad</small></button>
+  <button class="menu-tile" onclick="pickNew('personal')"><span class="menu-icon">◉</span><b>Personal Expense</b><small>Add an expense to your personal budget</small></button>
+ </div>`}
+function pickNew(m){
+ if(m==="personal"){openPer();expSheet();return}
+ newMode="squad";render();sc2(0)}
+const showNewChoice=()=>tab==="new"&&!newMode&&!(D&&D.editId);
+function newBill(){if(showNewChoice())return newChoice();return D.v3?newBillV3():newBillOld()}
 function toggleGst3(){D.gstEnabled=!D.gstEnabled;try{localStorage.setItem("squadgst3",D.gstEnabled?"1":"0")}catch(e){}render()}
 function scModeHtml(){if(!D||!D.v3||!(+D.scAmt||+D.other||(D.gPool&&(D.gstEnabled||D.items.some(it=>it.pm=="incl")))))return"";return `<div class="li col"><div class="mu" style="margin-bottom:6px">${D.gPool?"Share GST, service charge &amp; other charges":"Share extra charges"}</div>${seg([["ord","Equally (everyone involved)"],["prop","Proportional to items"]],D.scMode||"ord","((m)=>{D.scMode=m;prev();document.getElementById('scm').innerHTML=scModeHtml()})")}</div>`}
 function matchReceipt(){const rec=+D.recTotal||0;if(!(rec>0))return;D.other=r2((+D.other||0)+r2(rec-calcV3(D).grandTotal));render()}
@@ -947,7 +979,7 @@ function saveBill(){
  const ed=D.editId,old=ed?S.bills.find(x=>x.id==ed):null;
  const b={...cl(D),title:D.title||"Untitled bill",id:ed||Date.now(),by:old?old.by:ME};delete b.touched;delete b.editId;delete b.rc;const bk=(b.date||"").slice(0,7),bef=sSpend(bk),befT=tSpend(bk);
  if(ed)S.bills=S.bills.map(x=>x.id==ed?b:x);else S.bills.unshift(b);
- save();rw("bills",b.id,b).then(()=>{if(!ed)ping({kind:"bill",id:b.id})});D=blank();dSnapE="";if(ed){tab="hist";ob=b.id}else tab="dash";render();sc2(0);
+ save();rw("bills",b.id,b).then(()=>{if(!ed)ping({kind:"bill",id:b.id})});D=blank();dSnapE="";newMode=null;if(ed){tab="hist";ob=b.id}else tab="dash";render();sc2(0);
  const aft=sSpend(bk),al=[...budCross(bef,aft,budget(cpOf(ME)),"squad budget"),...budCross(befT,tSpend(bk),pbudget(),"personal budget")];
  if(al.length)setTimeout(()=>showNotice(al.join("\n"),"Budget warning"),200);
 }
@@ -1818,7 +1850,7 @@ function render(){
  const nf=document.querySelector(".fp .w");if(nf)nf.scrollTop=fs;
  fabUpd();
  if(sheet&&sheet.t=="item")itSug();
- if(tab=="new"){prev();plSug()}
+ if(tab=="new"&&!showNewChoice()){prev();plSug()}
  sc2(y);
 }
 let dSnapE="";
@@ -1826,7 +1858,7 @@ const editSnap=()=>JSON.stringify([D.title,D.trip,D.date,D.payer,D.items,D.scAmt
 const billDirty=()=>{if(tab!="new"||!D)return false;if(D.editId)return editSnap()!==dSnapE;return !!(D.items.length||(D.title||"").trim()||+D.scAmt||+D.gstAmt||+D.other||+D.recTotal)};
 const confirmLeaveBill=()=>showConfirm("You have unsaved changes on this bill. Discard them, or continue editing?","Discard changes?","Discard",true);
 window.addEventListener("beforeunload",e=>{if(billDirty()){e.preventDefault();e.returnValue=""}});
-function go(k){if(k!="new"&&billDirty()){confirmLeaveBill().then(ok=>{if(ok){D=blank();dSnapE="";go(k)}});return}tab=k;ob=null;if(k=="game")openGame();else if(gameOpen)closeGame();render();sc2(0);v.classList.remove("tabin");void v.offsetWidth;v.classList.add("tabin")}
+function go(k){if(k!="new"&&billDirty()){confirmLeaveBill().then(ok=>{if(ok){D=blank();dSnapE="";go(k)}});return}if(k=="new"&&tab!="new")newMode=null;if(k!="new")newMode=null;tab=k;ob=null;if(k=="game")openGame();else if(gameOpen)closeGame();render();sc2(0);v.classList.remove("tabin");void v.offsetWidth;v.classList.add("tabin")}
 ["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault()));
 document.addEventListener("touchmove",ev=>{if(ev.touches.length>1)ev.preventDefault()},{passive:false});
 if(window.visualViewport){const fit=()=>{document.documentElement.style.zoom=appZoom;document.body.style.height=(visualViewport.height/appZoom)+"px";document.body.style.width=(visualViewport.width/appZoom)+"px";document.body.style.bottom="auto";window.scrollTo(0,0)};visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",()=>window.scrollTo(0,0));fit()}else{applyZoom(appZoom)}
