@@ -363,10 +363,10 @@ input:focus,select:focus{color:var(--tx)}
 .okpill{margin:14px 0 0;padding:11px 14px;border-radius:14px;background:color-mix(in srgb,var(--grn) 12%,var(--card));color:var(--grn);font-weight:700;font-size:14px;text-align:center}
 .sbar{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -16px;height:calc(env(safe-area-inset-top,0px) + 10px)}
 /* ---- layout like the reference app: edge-to-edge top, compact bottom bar ---- */
-html{background:var(--bg);width:100%;height:100%;min-height:100lvh;margin:0;padding:0;border:0}
+html{background:var(--bg);width:100%;height:100%;margin:0;padding:0;border:0}
 html.android,html.android body{min-height:0!important}
 html.android body{height:100dvh}
-body{width:100%;height:100%;min-height:100lvh;padding:0;border:0;outline:0;border-radius:0;overflow:hidden}
+body{width:100%;height:100%;min-height:0;padding:0;border:0;outline:0;border-radius:0;overflow:hidden}
 .w{padding-top:0;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 html.android .w{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 #v.nonav,html.android #v.nonav{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
@@ -1631,7 +1631,8 @@ function applyTheme(){
  st.setProperty("--ac",ac);st.setProperty("--ac2",dark?`color-mix(in srgb,${ac} 22%,#16161f)`:`color-mix(in srgb,${ac} 13%,#fff)`);
  st.setProperty("--grad",`linear-gradient(135deg,${a[4]},${a[5]})`);st.setProperty("--sh2",`0 8px 28px color-mix(in srgb,${ac} 30%,transparent)`);
  st.setProperty("--glass-pill",`color-mix(in srgb,${ac} ${dark?22:14}%,transparent)`);
- document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute("content",dark?"#0b0b12":"#f4f5fb"));
+ const bgc=dark?"#0b0b12":"#f4f5fb";st.setProperty("--bg",bgc);r.style.colorScheme=dark?"dark":"light";r.style.backgroundColor=bgc;document.body&&(document.body.style.backgroundColor=bgc);
+ document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute("content",bgc));
 }
 function setThemeMode(m){themeMode=m;try{localStorage.setItem("squadmode",m)}catch(e){}applyTheme();render()}
 function setThemeAccent(k){themeAcc=k;try{localStorage.setItem("squadaccent",k)}catch(e){}applyTheme();render()}
