@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>if(/android/i.test(navigator.userAgent))document.documentElement.classList.add("android");</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Squad Split</title>
@@ -360,8 +361,21 @@ input:focus,select:focus{color:var(--tx)}
 .alert{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--c);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.35}
 .alert>span{min-width:0}
 .okpill{margin:14px 0 0;padding:11px 14px;border-radius:14px;background:color-mix(in srgb,var(--grn) 12%,var(--card));color:var(--grn);font-weight:700;font-size:14px;text-align:center}
-#v.nonav{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
-.sbar{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -16px;height:calc(env(safe-area-inset-top,0px) + 6px)}
+.sbar{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -16px;height:calc(env(safe-area-inset-top,0px) + 10px)}
+/* ---- layout like the reference app: edge-to-edge top, compact bottom bar ---- */
+html{background:var(--bg);width:100%;height:100%;min-height:100lvh;margin:0;padding:0;border:0}
+html.android,html.android body{min-height:0!important}
+html.android body{height:100dvh}
+body{width:100%;height:100%;min-height:100lvh;padding:0;border:0;outline:0;border-radius:0;overflow:hidden}
+.w{padding-top:0;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+html.android .w{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+#v.nonav,html.android #v.nonav{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+.hdr{padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:linear-gradient(var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tabs{position:absolute;left:14px;right:14px;bottom:calc(2px + env(safe-area-inset-bottom,0px) * .3);width:auto;max-width:528px;margin:0 auto;display:flex;align-items:center;gap:4px;padding:6px;border-radius:30px;z-index:10}
+html.android .tabs{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.tabs button{font-size:11px;font-weight:700;padding:8px 2px;border-radius:24px;letter-spacing:.2px}
+.tabs button span{display:flex;justify-content:center;margin-bottom:2px;font-size:inherit;line-height:1}
+@media(min-width:700px){.tabs{max-width:600px}}
 </style></head><body><div class="w" id="v"></div><div class="tabs" id="nav"></div><div id="ovl"></div><div id="chatov"></div><div id="gameov"></div><div id="fab" onclick="openChat()"></div><div id="perov"></div>
 <script>
 const P=["Appal","Uly","Miu","Raya","Aslan","Reesha"],CP=["Appal & Uly","Miu & Raya","Aslan & Reesha"],COL=["#ff9500","#af52de","#30b0c7"],GST=8;
@@ -1757,7 +1771,7 @@ function render(){
  const y=(document.querySelector(".w")||{}).scrollTop||0;
  if(!ready){v.innerHTML=head("Squad Split","Loading…");nav.innerHTML="";ovl.innerHTML="";return}
  if(ME===null||lg&&lg.mode&&lg.mode.startsWith("chg")){v.innerHTML=loginScreen();nav.innerHTML="";ovl.innerHTML="";fabUpd();return}
- nav.innerHTML=[["dash",`<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>`,"Overview"],["new",`<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>`,"New Bill"],["game",`<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/></svg>`,"Games"],["menu",`<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`,"Menu"]].map(([k,i,l])=>`<button class="${tab==k||(k=="dash"&&tab=="hist")?"on":""}" onclick="go('${k}')"><span>${i}</span>${l}${k=="dash"&&pendMe()?`<em class="bg">${pendMe()}</em>`:""}</button>`).join("");
+ nav.innerHTML=[["dash",`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>`,"Overview"],["new",`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>`,"New Bill"],["game",`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/></svg>`,"Games"],["menu",`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`,"Menu"]].map(([k,i,l])=>`<button class="${tab==k||(k=="dash"&&tab=="hist")?"on":""}" onclick="go('${k}')"><span>${i}</span>${l}${k=="dash"&&pendMe()?`<em class="bg">${pendMe()}</em>`:""}</button>`).join("");
  {const noNav=(tab=="new"&&!nbPick&&!D.editId)||tab=="prices";nav.style.display=noNav?"none":"";v.classList.toggle("nonav",noNav)}
  v.innerHTML=tab=="dash"?dash():tab=="new"?newBill():tab=="mon"?monthly():tab=="menu"?menuPage():tab=="account"?account():tab=="settings"?appSettingsPage():tab=="prices"?pricePage():tab=="game"?"":hist();
  const fs=(document.querySelector(".fp .w")||{}).scrollTop||0;
