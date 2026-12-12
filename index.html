@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4f5fb">
 <meta name="theme-color" content="#f4f5fb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0b12" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>💸</text></svg>">
@@ -336,15 +337,6 @@ input:focus,select:focus{color:var(--tx)}
 .gst-badge{display:inline-block;background:var(--grn);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:middle}
 .gst-badge.off{background:var(--mu)}
 .hero{position:relative;overflow:hidden;background:var(--grad);color:#fff;border-radius:26px;padding:20px 20px 18px;margin-top:8px;box-shadow:var(--sh2)}
-/* Animated welcome-card backdrop: gently shifts the gradient and floating glow shapes */
-.hero{background-size:220% 220%;animation:heroGradient 14s ease-in-out infinite}
-.hero:before{animation:heroOrbA 18s ease-in-out infinite alternate}
-.hero:after{animation:heroOrbB 21s ease-in-out infinite alternate}
-@keyframes heroGradient{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-@keyframes heroOrbA{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-28px,22px,0) scale(1.16)}}
-@keyframes heroOrbB{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(32px,-18px,0) scale(1.12)}}
-@media(prefers-reduced-motion:reduce){.hero,.hero:before,.hero:after{animation:none!important}}
-
 .hero:before{content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.13)}
 .hero:after{content:"";position:absolute;left:-40px;bottom:-70px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08)}
 .hero>*{position:relative;z-index:1}
@@ -386,32 +378,50 @@ html.android .tabs{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 .tabs button{font-size:11px;font-weight:700;padding:8px 2px;border-radius:24px;letter-spacing:.2px}
 .tabs button span{display:flex;justify-content:center;margin-bottom:2px;font-size:inherit;line-height:1}
 @media(min-width:700px){.tabs{max-width:600px}}
-
-/* Premium iOS-inspired aurora / liquid glass welcome card */
-.hero{
-  isolation:isolate; border:1px solid rgba(255,255,255,.24);
-  background:linear-gradient(125deg,#3737b9 0%,#6557e8 28%,#8a4fe4 54%,#397bdc 78%,#4b45c8 100%);
-  background-size:260% 260%; animation:heroAuroraFlow 18s cubic-bezier(.45,0,.55,1) infinite;
-  box-shadow:0 18px 44px rgba(74,67,190,.30),0 5px 14px rgba(47,37,125,.14),inset 0 1px 0 rgba(255,255,255,.28);
-}
-.hero:before{
-  width:280px;height:260px;right:-90px;top:-115px;border-radius:48% 52% 62% 38%;
-  background:radial-gradient(ellipse at 35% 40%,rgba(133,255,242,.68),rgba(77,195,255,.30) 38%,rgba(128,92,255,.12) 68%,transparent 74%);
-  filter:blur(9px);opacity:.88;mix-blend-mode:screen;
-  animation:heroLiquidOne 16s ease-in-out infinite alternate;
-}
-.hero:after{
-  width:260px;height:245px;left:-100px;bottom:-135px;border-radius:58% 42% 38% 62%;
-  background:radial-gradient(ellipse at 60% 35%,rgba(255,128,218,.58),rgba(172,103,255,.28) 42%,rgba(64,132,255,.10) 66%,transparent 74%);
-  filter:blur(12px);opacity:.86;mix-blend-mode:screen;
-  animation:heroLiquidTwo 20s ease-in-out infinite alternate;
-}
-.hero:focus-within{outline:2px solid rgba(255,255,255,.35);outline-offset:2px}
-.hero .hero-chips>div{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-@keyframes heroAuroraFlow{0%,100%{background-position:0% 48%}50%{background-position:100% 52%}}
-@keyframes heroLiquidOne{0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}50%{transform:translate3d(-34px,24px,0) rotate(14deg) scale(1.12)}100%{transform:translate3d(-12px,48px,0) rotate(-9deg) scale(.96)}}
-@keyframes heroLiquidTwo{0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}50%{transform:translate3d(40px,-20px,0) rotate(-12deg) scale(1.1)}100%{transform:translate3d(24px,-42px,0) rotate(10deg) scale(.94)}}
-@media(prefers-reduced-motion:reduce){.hero{animation:none!important;background-position:50% 50%}.hero:before,.hero:after{animation:none!important;filter:none}}
+/* ---- Snapchat-style group chat ---- */
+#chatov .ch-h{gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;border-bottom:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+#chatov .sc-back{width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+.sc-av{display:flex;flex:none;padding-left:10px}
+.sc-av i{width:34px;height:34px;border-radius:50%;border:2px solid var(--bg);margin-left:-10px;display:grid;place-items:center;color:#fff;font:700 12px/1 system-ui,-apple-system,sans-serif;font-style:normal}
+.sc-t{flex:1;min-width:0;line-height:1.15}.sc-t b{display:block;font-size:18px;letter-spacing:-.2px}.sc-t small{font-size:12px;color:var(--mu)}
+#chatov .ch-m{padding:4px 18px 12px;gap:0}
+#chatov .cnote{margin:6px 0 4px}
+#chatov .mr,#chatov .mr.me{display:block;flex-direction:row;position:relative;margin:0;padding:1px 0 1px 12px;border-left:3px solid var(--sc,var(--bd));gap:0}
+#chatov .mr.first{margin-top:18px}
+#chatov .sn{font-size:11.5px;font-weight:800;letter-spacing:.8px;margin-bottom:2px;line-height:1.2}
+#chatov .mr .mc,#chatov .mr.me .mc{max-width:100%;align-items:flex-start}
+#chatov .b,#chatov .b.me{align-self:auto;background:none;color:var(--tx);box-shadow:none;border-radius:0;padding:0;font-size:16.5px;line-height:1.4;max-width:100%;min-width:0}
+#chatov .b small,#chatov .b.me small{display:inline;margin:0 0 0 8px;font-size:10.5px;color:var(--mu);opacity:.8}
+#chatov .b .cimg{border-radius:12px;max-width:min(260px,72vw);margin:3px 0}
+#chatov .b .qt{background:var(--card);color:var(--tx);border-left:3px solid var(--mu);border-radius:8px;opacity:1;margin:2px 0 6px}
+#chatov .b.gnb,#chatov .b.gnb.me{background:var(--card);border:1.5px solid #af52de;border-radius:16px;padding:10px 12px;margin:4px 0}
+#chatov .swi,#chatov .mr.me .swi{left:-34px;right:auto}
+#chatov .ch-i{gap:8px;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+#chatov .ch-i input{background:var(--card);border:0;border-radius:24px;padding:12px 16px;font-size:16px;box-shadow:inset 0 0 0 1px var(--bd)}
+.sc-ib,.sc-send{flex:none;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:none}
+.sc-ib{background:var(--card);color:var(--mu);box-shadow:inset 0 0 0 1px var(--bd)}
+.sc-send{background:#2f8bff;color:#fff}
+.sc-send:active,.sc-ib:active{transform:scale(.94)}
+/* ---- animated welcome card ---- */
+@keyframes heroIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes heroUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes heroShift{0%{background-position:0% 30%}100%{background-position:100% 70%}}
+@keyframes heroFloatA{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-26px,22px) scale(1.12)}}
+@keyframes heroFloatB{0%{transform:translate(0,0) scale(1)}100%{transform:translate(30px,-18px) scale(1.15)}}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(125,255,178,.55)}70%{box-shadow:0 0 0 7px rgba(125,255,178,0)}100%{box-shadow:0 0 0 0 rgba(125,255,178,0)}}
+@keyframes shine{0%{transform:translateX(-120%) skewX(-18deg)}60%,100%{transform:translateX(320%) skewX(-18deg)}}
+.hero{background-size:170% 170%;animation:heroShift 14s ease-in-out infinite alternate}
+.hero:before{animation:heroFloatA 9s ease-in-out infinite alternate}
+.hero:after{animation:heroFloatB 11s ease-in-out infinite alternate}
+.hero-live i.on{animation:livePulse 2s ease-out infinite}
+.hero.play{animation:heroIn .65s cubic-bezier(.2,.8,.2,1) both,heroShift 14s ease-in-out .65s infinite alternate}
+.hero.play .hero-top,.hero.play .hero-lbl,.hero.play .hero-amt,.hero.play .hero-sub,.hero.play .hero-chips>div{opacity:0;animation:heroUp .5s cubic-bezier(.2,.8,.2,1) both}
+.hero.play .hero-top{animation-delay:.12s}.hero.play .hero-lbl{animation-delay:.2s}.hero.play .hero-amt{animation-delay:.28s}.hero.play .hero-sub{animation-delay:.36s}
+.hero.play .hero-chips>div:nth-child(1){animation-delay:.44s}.hero.play .hero-chips>div:nth-child(2){animation-delay:.52s}
+.hero .hero-amt:after{content:"";position:absolute}
+.qa-grid.play .qa{opacity:0;animation:heroUp .5s cubic-bezier(.2,.8,.2,1) both}
+.qa-grid.play .qa:nth-child(1){animation-delay:.5s}.qa-grid.play .qa:nth-child(2){animation-delay:.58s}.qa-grid.play .qa:nth-child(3){animation-delay:.66s}
+@media(prefers-reduced-motion:reduce){.hero,.hero:before,.hero:after,.hero-live i.on,.hero.play,.hero.play *,.qa-grid.play .qa{animation:none!important;opacity:1!important}}
 </style></head><body><div class="w" id="v"></div><div class="tabs" id="nav"></div><div id="ovl"></div><div id="chatov"></div><div id="gameov"></div><div id="fab" onclick="openChat()"></div><div id="perov"></div>
 <script>
 const P=["Appal","Uly","Miu","Raya","Aslan","Reesha"],CP=["Appal & Uly","Miu & Raya","Aslan & Reesha"],COL=["#ff9500","#af52de","#30b0c7"],GST=8;
@@ -428,7 +438,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const mh=x=>`<span class="rf"></span>${f(x)}`,mt=x=>`MVR ${f(x)}`,today=()=>ldate();
 const newItem=()=>({n:"",p:0,m:"eq",w:[],v:{}});
 function lastGst3(){try{const v=localStorage.getItem("squadgst3");return v===null?true:v==="1"}catch(e){return true}}
-const blank=()=>({title:"",date:today(),payer:ME??0,trip:trip=="All"?"":trip,scAmt:0,gstAmt:0,other:0,v2:true,v3:true,gPool:true,gstEnabled:lastGst3(),scMode:"ord",recTotal:0,recGst:0,round:false,items:[]});
+const blank=()=>({title:"",date:today(),payer:ME??0,trip:trip=="All"?"":trip,scAmt:0,gstAmt:0,other:0,v2:true,v3:true,gPool:true,gScBase:true,manual:false,itemTotal:0,mScMode:"eq",mGstMode:"eq",mOtMode:"eq",gstEnabled:lastGst3(),scMode:"ord",recTotal:0,recGst:0,round:false,items:[]});
 let D=blank();
 
 /* ---- Custom Non-Blocking Dialogs (Replaces alert / confirm / prompt) ---- */
@@ -565,10 +575,11 @@ function markRead(){
 }
 function openChat(){
  chatOpen=true;chatov.style.display="block";fabUpd();
- chatov.innerHTML=`<div class="chat"><div class="ch-h"><button class="pill" onclick="closeChat()">‹ Back</button><div style="text-align:center;flex:1"><b>Group chat</b></div><button class="pill dl" onclick="clearChat()">Clear</button></div><div class="ons" id="chon"></div><div class="ch-m" id="cm"></div><div class="cty" id="cty"></div><div id="crp"></div><div class="ch-i"><button class="pill" style="font-size:18px;padding:6px 12px" onclick="document.getElementById('cfile').click()">📷</button><input type="file" id="cfile" accept="image/*" hidden onchange="pickChatImg(this)"><input id="ci" autocomplete="off" placeholder="Message" oninput="onTyping()" enterkeyhint="send" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn" style="width:auto;padding:10px 16px" onclick="sendChat()">Send</button></div></div>`;
+ chatov.innerHTML=`<div class="chat"><div class="ch-h"><button class="pill sc-back" onclick="closeChat()" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="sc-av">${P.slice(0,4).map((n,i)=>`<i style="background:${COL[cpOf(i)]}">${n[0]}</i>`).join("")}</div><div class="sc-t"><b>Squad</b><small id="chon"></small></div><button class="pill dl" onclick="clearChat()">Clear</button></div><div class="ch-m" id="cm"></div><div class="cty" id="cty"></div><div id="crp"></div><div class="ch-i"><button class="sc-ib" onclick="document.getElementById('cfile').click()" aria-label="Send a photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><input type="file" id="cfile" accept="image/*" hidden onchange="pickChatImg(this)"><input id="ci" autocomplete="off" placeholder="Send a chat" oninput="onTyping()" enterkeyhint="send" onkeydown="if(event.key==='Enter')sendChat()"><button class="sc-send" onclick="sendChat()" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6l.1 6.5L15 12 3.5 13.9z"/></svg></button></div></div>`;
 updateChat(true);pullChat();swipeInit();sweep();
 }
 function closeChat(){chatOpen=false;chatov.style.display="none";chatov.innerHTML="";fabUpd();render()}
+const SNAP_COLS=["#4c8bf5","#a259ff","#ff9f1c","#17c3b2","#ff5da2","#7bd13f"],snapCol=p=>p===ME?"#f23c57":SNAP_COLS[p%SNAP_COLS.length];
 function updateChat(force){
  const m=document.getElementById("cm");if(!m||!chatOpen)return;if(swp&&!force)return;
  const near=force||m.scrollHeight-m.scrollTop-m.clientHeight<80;
@@ -576,10 +587,10 @@ function updateChat(force){
  [0,1,2,3,4,5].forEach(p=>{if(p===ME)return;const sd=seenMap[p]&&seenMap[p].id;if(!sd)return;let tgt=null;chatMsgs.forEach(x=>{if(x.from!==p&&x.id<=sd)tgt=x.id});if(tgt!==null)(seenAt[tgt]=seenAt[tgt]||[]).push(P[p])});
  m.innerHTML='<div class="cnote">Messages disappear after 5 days · photos after 2 days</div>'+(chatMsgs.length?chatMsgs.map((x,k)=>{
   const mine=x.from===ME,d=new Date(x.id-off),t=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),nx=chatMsgs[k+1],lastRun=!nx||nx.from!==x.from;
-  const av=mine?"":(lastRun?`<div class="pp" style="background:${COL[cpOf(x.from)]}">${P[x.from]}</div>`:'<div class="pp sp"></div>');
+  const pm=chatMsgs[k-1],first=!pm||pm.from!==x.from,col=snapCol(x.from),av=first?`<div class="sn" style="color:${col}">${mine?"ME":esc(String(P[x.from]).toUpperCase())}</div>`:"";
   const sn=seenAt[x.id]?`<div class="seen">Seen by ${seenAt[x.id].join(", ")}</div>`:"";
-  return `<div class="mr ${mine?"me":""}" data-id="${x.id}"><i class="swi">↩</i>${av}<div class="mc">${msgBubble(x,mine,t)}${rxRow(x.id)}${sn}</div></div>`}).join(""):emptyS("chat","No messages yet","Say hi to the squad!"));
- const o=document.getElementById("chon");if(o)o.innerHTML=P.map((p,i)=>`<span><i class="od ${isOn(i)||i===ME?"on":""}"></i><b>${p}</b></span>`).join("");
+  return `<div class="mr ${mine?"me":""}${first?" first":""}" style="--sc:${col}" data-id="${x.id}"><i class="swi">↩</i>${av}<div class="mc">${msgBubble(x,mine,t)}${rxRow(x.id)}${sn}</div></div>`}).join(""):emptyS("chat","No messages yet","Say hi to the squad!"));
+ const o=document.getElementById("chon");if(o){const on=P.filter((p,i)=>isOn(i)||i===ME).length;o.textContent=on+" of "+P.length+" online"}
  if(near)m.scrollTop=m.scrollHeight;markRead();typUpd();if(m.querySelector('[data-ci]'))loadChatImgs();
 }
 const RX=["👍🏼","👎","❤️","🥱","🖕","🤦"];
@@ -694,15 +705,19 @@ function calcV3(b){
  (b.items||[]).forEach(it=>{
   const sh=(it.w||[]).filter(i=>i>=0&&i<n),price=+it.p||0;
   if(sh.length&&price>0){
-   const incl=it.pm=="incl",base=itemBase(it),qm=it.wq||{},tq=sum(sh.map(i=>Math.max(0,+qm[i]||1))),wf=i=>tq>0?Math.max(0,+qm[i]||1)/tq:1/sh.length;
+   const incl=!b.manual&&it.pm=="incl",base=b.manual?price:itemBase(it),qm=it.wq||{},tq=sum(sh.map(i=>Math.max(0,+qm[i]||1))),wf=i=>tq>0?Math.max(0,+qm[i]||1)/tq:1/sh.length;
    sh.forEach(i=>{subM[i]+=base*wf(i)});
    if(incl){const g=r2(price-base);sh.forEach(i=>{gFix[i]+=g*wf(i)})}else sh.forEach(i=>{regM[i]+=base*wf(i)});
   }});
  const act=subM.map((s,i)=>i).filter(i=>subM[i]>0),totSub=sum(subM),scP=+b.scAmt||0,otP=+b.other||0,useProp=b.scMode=="prop"&&totSub>0;
  const part=(pool,i)=>pool!==0&&act.length?(useProp?pool*subM[i]/totSub:(subM[i]>0?pool/act.length:0)):0;
- const gRaw0=subM.map((s,i)=>(b.gstEnabled?regM[i]*GST/100:0)+gFix[i]),gRaw=b.gPool?subM.map((s,i)=>part(sum(gRaw0),i)):gRaw0,scRaw=subM.map((s,i)=>part(scP,i)),otRaw=subM.map((s,i)=>part(otP,i));
+ const man=!!b.manual,share=(pool,prop,i)=>pool!==0&&act.length?(prop&&totSub>0?pool*subM[i]/totSub:(subM[i]>0?pool/act.length:0)):0;
+ const gScTot=(!man&&b.gScBase&&b.gstEnabled)?scP*GST/100:0;
+ const gRaw0=subM.map((s,i)=>(!man&&b.gstEnabled?regM[i]*GST/100:0)+gFix[i]);
+ const gRaw=man?subM.map((s,i)=>share(+b.gstAmt||0,b.mGstMode=="item",i)):(b.gPool?subM.map((s,i)=>part(sum(gRaw0)+gScTot,i)):gRaw0.map((g,i)=>g+part(gScTot,i)));
+ const scRaw=man?subM.map((s,i)=>share(scP,b.mScMode=="item",i)):subM.map((s,i)=>part(scP,i)),otRaw=man?subM.map((s,i)=>share(otP,b.mOtMode=="item",i)):subM.map((s,i)=>part(otP,i));
  const totRaw=subM.map((s,i)=>s+gRaw[i]+scRaw[i]+otRaw[i]),rawGrand=r2(sum(totRaw)),rec=+b.recTotal||0,rawDiff=rec>0?r2(rec-rawGrand):0;
- const absorb=rec>0&&rawGrand>0&&Math.abs(rawDiff)<=0.10,target=absorb?rec:rawGrand,totA=alloc(totRaw,target);
+ const absorb=!man&&rec>0&&rawGrand>0&&Math.abs(rawDiff)<=0.10,target=absorb?rec:rawGrand,totA=alloc(totRaw,target);
  const rc=x=>Math.sign(x)*Math.round(Math.abs(x)*100+1e-6)/100;
  const rows=subM.map((s,i)=>{const g=rc(gRaw[i]),ex=scRaw[i]+otRaw[i],e=rc(ex),sc=ex?rc(e*scRaw[i]/ex):0;return{sub:r2(totA[i]-g-e),gst:g,sc,ot:r2(e-sc),tot:totA[i]}});
  return{rows,totalSub:r2(sum(rows.map(r=>r.sub))),totalGst:r2(sum(rows.map(r=>r.gst))),totalExtra:r2(sum(rows.map(r=>r.sc+r.ot))),grandTotal:r2(sum(rows.map(r=>r.tot))),roundingAdj:absorb?rawDiff:0};
@@ -736,11 +751,11 @@ function dash(){
  const owe=sum(d[mc]),got=sum(d.map(r=>r[mc])),mine=S.cpays.filter(p=>p.status==="pending"&&(p.to===mc||p.from===mc)),toMe=mine.filter(p=>p.to===mc);
  const net=r2(got-owe),hr=new Date().getHours(),greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",pbs=budState(tSpend(mk),pbudget());
  const qi=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
- let h=`<div class="sbar"></div><div class="hero"><div class="hero-top"><div><div class="hero-hi">${greet}</div><div class="hero-name">${esc(P[ME])}</div><span class="hero-live" style="margin-top:8px"><i class="${live?"on":""}"></i>${live?"Live":"Offline"}</span></div></div>
- <div class="hero-lbl">${esc(CP[mc])} · net balance</div><div class="hero-amt">${net>0.005?"+":net<-0.005?"−":""}${mt(Math.abs(net))}</div>
+ let h=`<div class="sbar"></div><div class="hero ${heroPlay?"play":""}"><div class="hero-top"><div><div class="hero-hi">${greet}</div><div class="hero-name">${esc(P[ME])}</div><span class="hero-live" style="margin-top:8px"><i class="${live?"on":""}"></i>${live?"Live":"Offline"}</span></div></div>
+ <div class="hero-lbl">${esc(CP[mc])} · net balance</div><div class="hero-amt" id="heroAmt" data-n="${Math.abs(net)}" data-s="${net>0.005?"+":net<-0.005?"−":""}">${net>0.005?"+":net<-0.005?"−":""}${mt(Math.abs(net))}</div>
  <div class="hero-sub">${net>0.005?"Overall you are owed money":net<-0.005?"Overall you owe money":"You are all settled"}</div>
  <div class="hero-chips"><div><small>${esc(CP[mc])} owe</small><b>${mt(owe)}</b></div><div><small>${esc(CP[mc])} are owed</small><b>${mt(got)}</b></div></div></div>
- <div class="qa-grid">
+ <div class="qa-grid ${heroPlay?"play":""}">
  <button class="qa" onclick="go('hist')"><span class="ic">${qi('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>')}</span><span><b>Bills</b><small>${S.bills.length} saved</small></span></button>
  <button class="qa" onclick="pq='';pxo={};go('prices')"><span class="ic">${qi('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>')}</span><span><b>Price check</b><small>${priceData().length} items</small></span></button>
  <button class="qa" onclick="openPer()"><span class="ic">${qi('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>')}</span><span><b>Personal budget</b><small>${pbs?Math.round(pbs.p*100)+"% used this month":"Track your spending"}</small></span></button></div>`;
@@ -764,7 +779,16 @@ function dash(){
  h+=`<div class="sh">Who owes whom</div><div class="l">${rows||emptyS("ok","All settled","Nothing owed to or by your couple")}</div>`;
  h+=settleHtml(d)+spendCharts();
  if(mine.length)h+=`<div class="sh">Waiting for confirmation</div><div class="l">${mine.map(p=>payRow(p)).join("")}</div>`;
+ setTimeout(heroCount,0);
  return h;
+}
+let heroPlay=true;
+function heroCount(){
+ const el=document.getElementById("heroAmt");if(!el||!heroPlay)return;heroPlay=false;
+ const n=+el.dataset.n||0,sg=el.dataset.s||"";if(!n||(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches))return;
+ const t0=performance.now(),dur=900;
+ const tick=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=sg+mt(n*e);if(k<1&&document.body.contains(el))requestAnimationFrame(tick)};
+ requestAnimationFrame(tick);
 }
 function payRow(p,bid){
  const st=p.status==="confirmed"?'<span class="bd ok">Confirmed</span>':p.status==="rejected"?'<span class="bd no">Rejected</span>':'<span class="bd">Pending</span>';
@@ -826,11 +850,11 @@ const itTotal3=()=>sheet.pm=="incl"?r2(+sheet.pr||0):r2((+sheet.pr||0)*sheet.q);
 function switchPM3(m){if(sheet.pm==m)return;const cur=+sheet.pr||0;if(cur>0&&sheet.q>1)sheet.pr=String(m=="incl"?r2(cur*sheet.q):r2(cur/sheet.q));sheet.pm=m;render()}
 function bumpWq(i,d){sheet.wq=sheet.wq||{};sheet.wq[i]=Math.max(1,Math.max(1,+sheet.wq[i]||1)+d);render()}
 function itemLive3(){
- const tot=itTotal3(),q=sheet.q,incl=sheet.pm=="incl",gstOn=!!D.gstEnabled,base=incl?r2(tot/(1+GST/100)):tot,gT=incl?r2(tot-base):(gstOn?r2(tot*GST/100):0),showG=incl||gstOn;
+ const tot=itTotal3(),q=sheet.q,incl=!D.manual&&sheet.pm=="incl",gstOn=!D.manual&&!!D.gstEnabled,base=incl?r2(tot/(1+GST/100)):tot,gT=incl?r2(tot-base):(gstOn?r2(tot*GST/100):0),showG=incl||gstOn;
  const der=incl?(tot>0?`Ext. Total <b>${mh(tot)}</b>${q>1?` (${mh(tot/q)}/ea × ${q})`:""} = ${mh(base)} + ${GST}% GST <b>${mh(gT)}</b> (already included)`:`Enter the line total (Ext. Price) including ${GST}% GST`):(tot>0?`Line total: <b>${mh(tot)}</b>${q>1?` (${mh(tot/q)} × ${q})`:""}${gstOn?` + ${GST}% GST`:""}`:"Line total = unit price × quantity");
  const n=sheet.w.length,gR=incl?r2(tot-base):(gstOn?base*GST/100:0),qm=sheet.wq||{},tq=sum(sheet.w.map(i=>Math.max(0,+qm[i]||1))),wt=sheet.w.map(i=>tq>0?Math.max(0,+qm[i]||1)/tq:1/Math.max(1,n));
  const pool=!!D.gPool,totA=n?alloc(wt.map(w=>(pool?base:base+gR)*w),r2(pool?base:base+gR)):[],gA=pool?wt.map(()=>0):wt.map(w=>Math.round(gR*w*100+1e-6)/100),bA=totA.map((v,i)=>r2(v-gA[i]));
- const shares=n===0?'<div class="li mu">Pick who ordered it to see each share.</div>':sheet.w.map((i,j)=>`<div class="li"><span>${P[i]}${qm[i]&&+qm[i]>1?` <small class="cp">×${qm[i]}</small>`:""}${showG&&tot>0&&!pool?`<br><small>Item ${f(bA[j])} + ${GST}% GST ${f(gA[j])}</small>`:""}</span><b>${mh(totA[j])}</b></div>`).join("")+(pool?`<div class="li"><b>Item total (before GST)</b><b>${mh(base)}</b></div>${showG&&tot>0?`<div class="li mu"><span>${GST}% GST on this item is ${f(gR)}. GST is added up with the other charges and shared among everyone involved.</span></div>`:""}`:`<div class="li"><b>Item total${showG?` (incl. ${GST}% GST)`:""}</b><b>${mh(r2(base+gR))}</b></div>`);
+ const shares=n===0?'<div class="li mu">Pick who ordered it to see each share.</div>':sheet.w.map((i,j)=>`<div class="li"><span>${P[i]}${qm[i]&&+qm[i]>1?` <small class="cp">×${qm[i]}</small>`:""}${showG&&tot>0&&!pool?`<br><small>Item ${f(bA[j])} + ${GST}% GST ${f(gA[j])}</small>`:""}</span><b>${mh(totA[j])}</b></div>`).join("")+(pool?`<div class="li"><b>Item total${D.manual?"":" (before GST)"}</b><b>${mh(base)}</b></div>${showG&&tot>0?`<div class="li mu"><span>${GST}% GST on this item is ${f(gR)}. GST is added up with the other charges and shared among everyone involved.</span></div>`:""}`:`<div class="li"><b>Item total${showG?` (incl. ${GST}% GST)`:""}</b><b>${mh(r2(base+gR))}</b></div>`);
  return{der,shares};
 }
 function saveItem3(next){
@@ -846,9 +870,9 @@ function saveItem3(next){
 function itemPage3(){
  const s=sheet,lastIt=s.k<0&&D.items.length?D.items[D.items.length-1]:null,L=itemLive3();
  return `<div class="fp"><div class="w">${headB('style="margin-top:6px" onclick="closeItem()"','‹ Cancel',s.k<0?"Add item":"Edit item","Enter the unit price or the extended price, then pick who ordered it.")}
- <div class="sh">Price mode</div>${seg([["unit","Unit × Qty"],["incl","Ext. Price (incl. GST)"]],s.pm,"switchPM3")}
+ <div class="sh">Price mode</div>${seg([["unit","Unit × Qty"],["incl",D.manual?"Total price":"Ext. Price (incl. GST)"]],s.pm,"switchPM3")}
  <div style="position:relative;margin-top:10px"><div class="l vis"><div class="li"><span>Item name</span><input id="isn" autocomplete="off" placeholder="e.g. Grilled fish, Coffee" value="${esc(s.n)}" oninput="sheet.n=this.value;itSug()"></div></div><div id="its" class="dd"></div></div>
- <div class="l" style="margin-top:10px"><div class="li"><span>${s.pm=="incl"?"Extended price (incl. "+GST+"% GST)":"Unit price (before GST)"}</span><input type="number" inputmode="decimal" step="any" placeholder="0.00" value="${esc(s.pr)}" oninput="sheet.pr=this.value;itemTot()"></div>
+ <div class="l" style="margin-top:10px"><div class="li"><span>${s.pm=="incl"?(D.manual?"Total price for all":"Extended price (incl. "+GST+"% GST)"):(D.manual?"Unit price":"Unit price (before GST)")}</span><input type="number" inputmode="decimal" step="any" placeholder="0.00" value="${esc(s.pr)}" oninput="sheet.pr=this.value;itemTot()"></div>
  <div class="li"><span>Quantity</span><span class="step"><button class="pill" onclick="sheet.q=Math.max(1,sheet.q-1);render()">−</button><b>${s.q}</b><button class="pill" onclick="sheet.q++;render()">+</button></span></div>
  <div class="li"><span class="mu" id="itd">${L.der}</span></div></div>
  <div class="sh">Who ordered it?</div>
@@ -920,12 +944,55 @@ function newBillOld(){
 }
 function pastItems(){const seen={},o=[];S.bills.forEach(b=>b.items.forEach(it=>{const n=(it.n||"").trim(),k=n.toLowerCase();if(n&&!seen[k]){seen[k]=1;const q=+it.q||1,incl=it.pm=="incl",p=+it.p||0;o.push({n,p,unit:r2((incl?p/(1+GST/100):p)/q),unitIncl:r2((incl?p:p*(1+GST/100))/q)})}}));return o}
 let nbPick=true;
+const manualCalc=b=>{const items=r2(sum((b.items||[]).map(i=>+i.p||0))),charges=r2((+b.scAmt||0)+(+b.gstAmt||0)+(+b.other||0));return{items,charges,total:r2(items+charges)}};
+function modeSeg(){return `<div style="margin-top:6px">${seg([["auto","Auto GST bill"],["manual","Manual bill"]],D.manual?"manual":"auto","((m)=>{D.manual=m=='manual';render()})")}</div>`}
+function newBillManual(){
+ const trips=[...new Set(S.bills.map(b=>b.trip).filter(Boolean))];
+ const num=(k,l,ph)=>`<div class="li"><span>${l}</span><input type="number" inputmode="decimal" step="any" value="${D[k]||""}" placeholder="${ph||"0"}" oninput="D.${k}=+this.value;prev()"></div>`;
+ const share=(k,l)=>`<div class="li col"><div class="mu" style="margin-bottom:6px">${l}</div>${seg([["eq","Equally (involved)"],["item","By items consumed"]],D[k]||"eq",`((m)=>{D.${k}=m;render()})`)}</div>`;
+ let h=D.editId?head("Edit Bill","Manual bill · update the amounts, items or payer."):headB(' style="margin-top:6px" onclick="nbBack()"',"‹ Back","New Bill","Squad Split · manual bill");
+ if(!D.editId)h+=modeSeg();
+ h+=`<div class="mu" style="margin:10px 12px 0">Type the amounts exactly as printed on the bill, then enter each item with its price. The bill is checked against the Bill total.</div>
+ <div class="sh">Details</div><div class="l vis">
+ <div style="position:relative"><div class="li"><span>Place / Title</span><input autocomplete="off" value="${esc(D.title)}" placeholder="e.g. Shell Beans, Dinner" oninput="D.title=this.value;plSug()"></div><div id="pls" class="dd"></div></div>
+ <div class="li"><span>Trip / Tag</span><input list="tl" value="${esc(D.trip)}" placeholder="Optional" oninput="D.trip=this.value"><datalist id="tl">${trips.map(t=>`<option value="${esc(t)}">`).join("")}</datalist></div>
+ <div class="li"><span>Date</span><input type="date" value="${D.date}" oninput="D.date=this.value"></div>
+ <div class="li col"><div class="mu">Who paid the bill?</div>${picker([D.payer],i=>`D.payer=${i};D.touched=1;render()`)}</div></div>
+ <div class="sh">Bill amounts</div><div class="l">${num("itemTotal","Item total")}${num("scAmt","Service charge")}${num("gstAmt","GST")}${num("other","Other charges")}${num("recTotal","Bill total")}</div>
+ <div class="sh">How to share</div><div class="l">${share("mScMode","Service charge")}${share("mGstMode","GST")}${share("mOtMode","Other charges")}</div>
+ <div class="mu" style="margin:6px 12px">“Equally” splits a charge among everyone who ordered. “By items consumed” splits it in proportion to each person’s items.</div>
+ <div class="sh">Items (${D.items.length})</div><div class="l">`;
+ h+=D.items.length?D.items.map((it,k)=>{
+  const nm=(it.w||[]).map(i=>{const q=it.wq&&+it.wq[i]>1?+it.wq[i]:0;return P[i]+(q?` ×${q}`:"")});
+  const who=(it.w||[]).length==6&&!it.wq?"Everyone":(nm.join(", ")||"Nobody selected");
+  return `<div class="li" onclick="itemSheet(${k})" style="cursor:pointer"><span><b>${esc(it.n||"Item")}</b>${(it.q||1)>1?` <small>×${it.q}</small>`:""}<br><small>${esc(who)}</small></span><span style="display:flex;gap:8px;align-items:center"><b>${mh(+it.p||0)}</b><span class="mu">›</span></span></div>`}).join(""):'<div class="li mu">No items yet. Tap “+ Add item” below.</div>';
+ h+=`</div><div style="margin-top:10px"><button class="btn" onclick="itemSheet(-1)">+ Add item</button></div>
+ <div class="sh">Bill check &amp; per-person share</div><div class="l" id="pv"></div>
+ <div style="margin-top:16px"><button class="btn" onclick="saveBill()">${D.editId?"Save changes":"Save bill"}</button>${D.editId?`<button class="btn sec" style="margin-top:8px" onclick="D=blank();dSnapE='';tab='hist';render()">Cancel</button>`:""}</div>`;
+ return h;
+}
+function prevManual(){
+ const e=document.getElementById("pv");if(!e)return;
+ const m=manualCalc(D),c=calcV3(D),it=+D.itemTotal||0,bt=+D.recTotal||0,has=D.items.some(i=>+i.p>0),act=c.rows.map((r,i)=>({...r,i})).filter(r=>r.tot>0||r.sub>0);
+ const chk=(label,calc,ent)=>Math.abs(calc-ent)<=0.005?`<div class="li"><span>${label} (${f(ent)})</span><b class="pos">Matches ✓</b></div>`:`<div class="li"><span>${label} (${f(ent)})</span><b class="neg">${calc>ent?"+":"−"}${f(Math.abs(calc-ent))} difference</b></div>`;
+ if(!has){e.innerHTML='<div class="li mu">Add every item with its price and who ordered it to check the bill.</div>';return}
+ const okI=it>0?Math.abs(m.items-it)<=0.005:null,okB=bt>0?Math.abs(m.total-bt)<=0.005:null,known=okI!==null||okB!==null,ok=known&&okI!==false&&okB!==false;
+ let h=`<div class="li"><b>Bill check</b><b class="${known?(ok?"pos":"neg"):"mu"}">${known?(ok?"Matches bill ✓":"Does not match"):"Enter the totals to check"}</b></div>`;
+ h+=`<div class="li"><span>Items entered</span><b>${mh(m.items)}</b></div>`+(it>0?chk("Item total",m.items,it):"");
+ if(+D.scAmt)h+=`<div class="li"><span>Service charge</span><b>${mh(+D.scAmt)}</b></div>`;
+ if(+D.gstAmt)h+=`<div class="li"><span>GST</span><b>${mh(+D.gstAmt)}</b></div>`;
+ if(+D.other)h+=`<div class="li"><span>Other charges</span><b>${mh(+D.other)}</b></div>`;
+ h+=`<div class="li"><b>Items + charges</b><b>${mh(m.total)}</b></div>`+(bt>0?chk("Bill total",m.total,bt):"");
+ if(it>0&&bt>0&&Math.abs(r2(it+m.charges)-bt)>0.005)h+=`<div class="li mu" style="font-size:13px">The amounts you typed do not add up on their own: Item total + charges = ${f(r2(it+m.charges))}, but the Bill total is ${f(bt)}. Check what you entered.</div>`;
+ h+=act.map(r=>`<div class="li"><span style="display:flex;gap:10px;align-items:center">${dot(r.i)}<span><b>${P[r.i]}</b>${r.i==D.payer?'<span class="cp">payer</span>':""}<br><small>Items ${f(r.sub)}${r.sc>0.004?` + Service ${f(r.sc)}`:""}${r.gst>0.004?` + GST ${f(r.gst)}`:""}${r.ot>0.004||r.ot<-0.004?` + Other ${f(r.ot)}`:""}</small></span></span><b>${mh(r.tot)}</b></div>`).join("");
+ e.innerHTML=h;
+}
 function nbBack(){nbPick=true;render();sc2(0)}
 function newChoice(){
  return head("New","What would you like to add?")+`<div class="l" style="margin-top:14px">
  <div class="li" onclick="nbPick=false;render();sc2(0)" style="cursor:pointer;padding:20px 16px"><span><b style="font-size:19px">Squad Split</b><br><small class="mu">Split a bill between the squad</small></span><span class="mu" style="font-size:22px">›</span></div>
  <div class="li" onclick="openPer();expSheet(0);pset.fromNew=true" style="cursor:pointer;padding:20px 16px"><span><b style="font-size:19px">Add personal expense</b><br><small class="mu">Go straight to the Add expense page</small></span><span class="mu" style="font-size:22px">›</span></div></div>`}
-function newBill(){if(nbPick&&!D.editId)return newChoice();return D.v3?newBillV3():newBillOld()}
+function newBill(){if(nbPick&&!D.editId)return newChoice();return D.v3?(D.manual?newBillManual():newBillV3()):newBillOld()}
 function toggleGst3(){D.gstEnabled=!D.gstEnabled;try{localStorage.setItem("squadgst3",D.gstEnabled?"1":"0")}catch(e){}render()}
 function scModeHtml(){if(!D||!D.v3||!(+D.scAmt||+D.other||(D.gPool&&(D.gstEnabled||D.items.some(it=>it.pm=="incl")))))return"";return `<div class="li col"><div class="mu" style="margin-bottom:6px">${D.gPool?"Share GST, service charge &amp; other charges":"Share extra charges"}</div>${seg([["ord","Equally (everyone involved)"],["prop","Proportional to items"]],D.scMode||"ord","((m)=>{D.scMode=m;prev();document.getElementById('scm').innerHTML=scModeHtml()})")}</div>`}
 function matchReceipt(){const rec=+D.recTotal||0;if(!(rec>0))return;D.other=r2((+D.other||0)+r2(rec-calcV3(D).grandTotal));render()}
@@ -933,6 +1000,7 @@ function newBillV3(){
  const trips=[...new Set(S.bills.map(b=>b.trip).filter(Boolean))],gstOn=!!D.gstEnabled;
  const num=(k,l)=>`<div class="li"><span>${l}</span><input type="number" inputmode="decimal" step="any" value="${D[k]||""}" placeholder="0" oninput="D.${k}=+this.value;prev()"></div>`;
  let h=D.editId?head("Edit Bill","Update items, payer or the GST switch. Payments already made stay as they are."):headB(' style="margin-top:6px" onclick="nbBack()"',"‹ Back","New Bill","Squad Split · add items and choose who shared them");
+ if(!D.editId)h+=modeSeg();
  h+=`<div class="sh">Tax &amp; GST</div>
  <div class="gst-banner ${gstOn?"on":""}" onclick="toggleGst3()" style="cursor:pointer"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:16px">${GST}% Fixed GST <span class="gst-badge ${gstOn?"":"off"}">${gstOn?"ENABLED":"OFF"}</span></div>
  <small class="mu" style="display:block;margin-top:3px">${gstOn?"Adds "+GST+"% GST to each person’s items (items entered as “Incl. GST” are never taxed twice)":"Tap to add "+GST+"% GST to each person’s items"}</small></div>
@@ -948,15 +1016,16 @@ function newBillV3(){
  h+=D.items.length?D.items.map((it,k)=>{
   const nm=(it.w||[]).map(i=>{const q=it.wq&&+it.wq[i]>1?+it.wq[i]:0;return P[i]+(q?` ×${q}`:"")});
   const who=(it.w||[]).length==6&&!it.wq?"Everyone":(nm.join(", ")||"Nobody selected");
-  return `<div class="li" onclick="itemSheet(${k})" style="cursor:pointer"><span><b>${esc(it.n||"Item")}</b>${(it.q||1)>1?` <small>×${it.q}</small>`:""}${it.pm=="incl"?'<span class="cp">ext. incl. GST</span>':""}<br><small>${esc(who)}</small></span><span style="display:flex;gap:8px;align-items:center"><b>${mh(+it.p||0)}</b><span class="mu">›</span></span></div>`}).join(""):'<div class="li mu">No items yet. Tap “+ Add item” below.</div>';
+  return `<div class="li" onclick="itemSheet(${k})" style="cursor:pointer"><span><b>${esc(it.n||"Item")}</b>${(it.q||1)>1?` <small>×${it.q}</small>`:""}${it.pm=="incl"&&!D.manual?'<span class="cp">ext. incl. GST</span>':""}<br><small>${esc(who)}</small></span><span style="display:flex;gap:8px;align-items:center"><b>${mh(+it.p||0)}</b><span class="mu">›</span></span></div>`}).join(""):'<div class="li mu">No items yet. Tap “+ Add item” below.</div>';
  h+=`</div><div style="margin-top:10px"><button class="btn" onclick="itemSheet(-1)">+ Add item</button></div>
  <div class="sh">Optional Extra Charges</div><div class="l">${num("scAmt","Service charge")}${num("other","Other charges / Tip")}</div>
- <div class="l" style="margin-top:10px" id="scm">${scModeHtml()}</div><div class="mu" style="margin:6px 12px">${D.gPool?"GST, service charge and other charges are added up and shared among everyone involved in the bill (the people who ordered).":""}</div>
+ <div class="l" style="margin-top:10px" id="scm">${scModeHtml()}</div><div class="mu" style="margin:6px 12px">${D.gPool?"GST, service charge and other charges are added up and shared among everyone involved in the bill (the people who ordered).":""}${D.gScBase&&D.gstEnabled?" GST is calculated on the items plus the service charge.":""}</div>
  <div class="sh">Per-Person Breakdown</div><div class="l" id="pv"></div>
  <div style="margin-top:16px"><button class="btn" onclick="saveBill()">${D.editId?"Save changes":"Save bill"}</button>${D.editId?`<button class="btn sec" style="margin-top:8px" onclick="D=blank();dSnapE='';tab='hist';render()">Cancel</button>`:""}</div>`;
  return h;
 }
 function prevV3(){
+ if(D.manual)return prevManual();
  const e=document.getElementById("pv");if(!e)return;
  const scm=document.getElementById("scm");if(scm)scm.innerHTML=scModeHtml();
  const c=calcV3(D),act=c.rows.map((r,i)=>({...r,i})).filter(r=>r.tot>0||r.sub>0);
@@ -1017,7 +1086,16 @@ function useTemplate(id){
  if(x.v3){D.gstEnabled=x.gstEnabled;D.scMode=x.scMode||"ord"}
  nbPick=false;ob=null;tab="new";render();sc2(0);
 }
-function saveBill(){
+async function saveBill(){
+ if(D.manual&&D.items.some(i=>+i.p>0)&&!D.items.some(i=>+i.p>0&&!i.w.length)){
+  const m=manualCalc(D),it=+D.itemTotal||0,bt=+D.recTotal||0,msgs=[];
+  if(it>0&&Math.abs(m.items-it)>0.005)msgs.push("Items entered add up to "+f(m.items)+" but the Item total is "+f(it)+".");
+  if(bt>0&&Math.abs(m.total-bt)>0.005)msgs.push("Items plus charges come to "+f(m.total)+" but the Bill total is "+f(bt)+".");
+  if(msgs.length&&!(await showConfirm(msgs.join("\n")+"\nSave anyway?","Bill does not match","Save anyway")))return;
+ }
+ return saveBillNow();
+}
+function saveBillNow(){
  if(!D.items.some(i=>+i.p>0))return showNotice("Add at least one item with a price.");
  if(D.items.some(i=>+i.p>0&&!i.w.length))return showNotice("Pick at least one person for every item.");
  const ed=D.editId,old=ed?S.bills.find(x=>x.id==ed):null;
@@ -1630,7 +1708,7 @@ function billDetail(id){
  let h=headB(` onclick="ob=null;render();sc2(0)" style="margin-top:6px"`,`‹ Bills`,esc(x.title),`${shortDate(x.date)} · paid by ${P[x.payer]}${x.trip?" · "+esc(x.trip):""}`);
  {const st=billStatus(x);h+=`<div style="margin:-6px 0 12px"><span class="bd ${st.k}">${st.t}</span>${st.lines.map(l=>`<div class="mu" style="margin-top:4px">• ${esc(l)}</div>`).join("")}</div>`}
  h+=`<div class="l">${row("Items total",mh(sub))}${x.v2?(sc>0.005?row("Service charge",mh(sc)):"")+(gs>0.005?row("GST",mh(gs)):""):row("Service charge"+(so?` (${x.sc}% of items total)`:""),so?mh(sc):"Off")+row("GST"+(g?` (${GST}% on items)`:""),g?mh(gs):"Off")}${+x.tip?row("Tip",mh(+x.tip)):""}${+x.other?row("Other charges",mh(+x.other)):""}${rnd>0.005?row("Rounding",mh(rnd)):""}${row("Total",mh(T))}</div>`;
- if(x.v2?(sc>0.005||gs>0.005||+x.other):(so||+x.tip||+x.other))h+=`<div class="mu" style="margin:6px 12px">Service charge, GST and other charges are shared ${x.v3&&x.scMode=="prop"?"in proportion to items":x.v2||x.mode=="ord"?"equally among those who ordered":x.mode=="prop"?"in proportion to orders":"equally among all 6"}.</div>`;
+ if(x.v2?(sc>0.005||gs>0.005||+x.other):(so||+x.tip||+x.other))h+=`<div class="mu" style="margin:6px 12px">Service charge, GST and other charges are shared ${x.manual?"as set for each charge":x.v3&&x.scMode=="prop"?"in proportion to items":x.v2||x.mode=="ord"?"equally among those who ordered":x.mode=="prop"?"in proportion to orders":"equally among all 6"}.</div>`;
  h+=`<div class="sh">Items</div><div class="l">${x.items.filter(it=>+it.p>0||it.n).map(it=>{const k=it.w||[];return `<div class="li"><span>${esc(it.n||"Item")}${it.pm=="incl"?' <span class="cp">incl. GST</span>':""}<br><small>${k.length==6?"Everyone":k.map(i=>P[i]).join(", ")||"Nobody"}</small></span><b>${mh(+it.p||0)}</b></div>`}).join("")}</div>`;
  h+=`<div class="sh">Each person pays</div><div class="l">${c.map((y,i)=>y.tot>0?`<div class="li"><span><b>${P[i]}</b><br><small>Items ${f(y.sub)} · Service ${f(y.sc)} · GST ${f(y.gst)}${y.ot?` · Other ${f(y.ot)}`:""}</small></span><b>${mh(y.tot)}</b></div>`:"").join("")}</div>`;
  h+=`<div class="sh">Each couple pays</div><div class="l">${CP.map((n,k)=>`<div class="li"><span>${n}</span><b>${mh(c[2*k].tot+c[2*k+1].tot)}</b></div>`).join("")}</div>`;
@@ -1816,11 +1894,11 @@ function render(){
  sc2(y);
 }
 let dSnapE="";
-const editSnap=()=>JSON.stringify([D.title,D.trip,D.date,D.payer,D.items,D.scAmt,D.other,D.recTotal,D.recGst,D.gstEnabled,D.scMode,D.gstAmt]);
-const billDirty=()=>{if(tab!="new"||!D)return false;if(D.editId)return editSnap()!==dSnapE;return !!(D.items.length||(D.title||"").trim()||+D.scAmt||+D.gstAmt||+D.other||+D.recTotal)};
+const editSnap=()=>JSON.stringify([D.title,D.trip,D.date,D.payer,D.items,D.scAmt,D.other,D.recTotal,D.recGst,D.gstEnabled,D.scMode,D.gstAmt,D.manual,D.itemTotal,D.mScMode,D.mGstMode,D.mOtMode]);
+const billDirty=()=>{if(tab!="new"||!D)return false;if(D.editId)return editSnap()!==dSnapE;return !!(D.items.length||(D.title||"").trim()||+D.scAmt||+D.gstAmt||+D.other||+D.recTotal||+D.itemTotal)};
 const confirmLeaveBill=()=>showConfirm("You have unsaved changes on this bill. Discard them, or continue editing?","Discard changes?","Discard",true);
 window.addEventListener("beforeunload",e=>{if(billDirty()){e.preventDefault();e.returnValue=""}});
-function go(k){if(k!="new"&&billDirty()){confirmLeaveBill().then(ok=>{if(ok){D=blank();dSnapE="";go(k)}});return}tab=k;ob=null;if(k=="new")nbPick=true;if(k=="game")openGame();else if(gameOpen)closeGame();render();sc2(0);v.classList.remove("tabin");void v.offsetWidth;v.classList.add("tabin")}
+function go(k){if(k!="new"&&billDirty()){confirmLeaveBill().then(ok=>{if(ok){D=blank();dSnapE="";go(k)}});return}tab=k;ob=null;if(k=="new")nbPick=true;if(k=="dash")heroPlay=true;if(k=="game")openGame();else if(gameOpen)closeGame();render();sc2(0);v.classList.remove("tabin");void v.offsetWidth;v.classList.add("tabin")}
 ["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault()));
 document.addEventListener("touchmove",ev=>{if(ev.touches.length>1)ev.preventDefault()},{passive:false});
 applyZoom(appZoom);
