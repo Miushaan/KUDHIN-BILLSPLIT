@@ -363,12 +363,11 @@ input:focus,select:focus{color:var(--tx)}
 .okpill{margin:14px 0 0;padding:11px 14px;border-radius:14px;background:color-mix(in srgb,var(--grn) 12%,var(--card));color:var(--grn);font-weight:700;font-size:14px;text-align:center}
 .sbar{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -16px;height:calc(env(safe-area-inset-top,0px) + 10px)}
 /* ---- layout like the reference app: edge-to-edge top, compact bottom bar ---- */
-html{background:var(--bg);width:100%;height:100%;min-height:0;margin:0;padding:0;border:0}
+html{background:var(--bg);width:100%;height:100%;min-height:100lvh;margin:0;padding:0;border:0;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 .w>*{zoom:var(--zm,1)}
 html.android,html.android body{min-height:0!important}
 html.android body{height:100dvh}
-body{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;min-height:0;padding:0;border:0;outline:0;border-radius:0;overflow:hidden}
-@supports(height:100dvh){body{height:100dvh}}
+body{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;min-height:100lvh;padding:0;border:0;outline:0;border-radius:0;overflow:hidden;overscroll-behavior:none}
 .w{padding-top:0;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 html.android .w{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 #v.nonav,html.android #v.nonav{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
@@ -1902,16 +1901,30 @@ function go(k){if(k!="new"&&billDirty()){confirmLeaveBill().then(ok=>{if(ok){D=b
 ["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault()));
 document.addEventListener("touchmove",ev=>{if(ev.touches.length>1)ev.preventDefault()},{passive:false});
 function fitScreen(){
- const b=document.body,vv=window.visualViewport;
- let h=vv?vv.height:innerHeight,w=vv?vv.width:innerWidth;
- /* iPhone Home Screen app: the page must cover the whole screen, status bar to home indicator */
- if(navigator.standalone&&innerHeight>=innerWidth)h=Math.max(h,Math.max(screen.width,screen.height));
- b.style.top="0";b.style.bottom="auto";b.style.height=h+"px";b.style.width=w+"px";
+ try{
+  const de=document.documentElement,b=document.body,vv=window.visualViewport;
+  if(de.classList.contains("android")){const AH=Math.round((vv&&vv.height)||innerHeight);b.style.height=AH+"px";b.style.bottom="auto";de.style.height=AH+"px";return}
+  const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+  let H=innerHeight;
+  if(standalone){
+   /* Home Screen app: always reach the physical bottom edge, using the largest reported height */
+   const probe=document.createElement("div");probe.style.cssText="position:fixed;top:0;left:0;width:1px;height:100lvh;visibility:hidden;pointer-events:none";
+   b.appendChild(probe);const lvh=probe.getBoundingClientRect().height||0;probe.remove();
+   H=Math.max(innerHeight,lvh);
+   const kb=vv&&vv.height<innerHeight-120;
+   if(kb)H=Math.round(vv.height); /* keep inputs above the on-screen keyboard */
+   else{const portrait=innerWidth<innerHeight,sh=portrait?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);if(sh>H&&sh-H<140)H=sh}
+  }else if(vv)H=Math.round(vv.height);
+  b.style.height=H+"px";b.style.bottom="auto";de.style.height=H+"px";
+  window.scrollTo(0,0);
+ }catch(e){}
 }
-applyZoom(appZoom);fitScreen();
-if(window.visualViewport){visualViewport.addEventListener("resize",fitScreen);visualViewport.addEventListener("scroll",()=>{window.scrollTo(0,0);fitScreen()})}
+applyZoom(appZoom);fitScreen();setTimeout(fitScreen,300);setTimeout(fitScreen,1200);
+if(window.visualViewport){visualViewport.addEventListener("resize",fitScreen);visualViewport.addEventListener("scroll",()=>window.scrollTo(0,0))}
 window.addEventListener("resize",fitScreen);window.addEventListener("orientationchange",()=>setTimeout(fitScreen,250));window.addEventListener("pageshow",fitScreen);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fitScreen,50)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)fitScreen()});
+document.addEventListener("focusin",e=>{fitScreen();const t=e.target;if(t&&t.scrollIntoView&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))setTimeout(()=>{try{t.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}},350)});
+document.addEventListener("focusout",()=>setTimeout(fitScreen,120));
 /* ---- v3: delete chats, auto-expiry (messages 5 days, photos 2 days), swipe to reply ---- */
 const DAYMS=864e5,CHAT_TTL=5*DAYMS,IMG_TTL=2*DAYMS;
 let swp=null,swpAt=0,lastSweep=0,hid={},clearedAt=0,imgDone={};
