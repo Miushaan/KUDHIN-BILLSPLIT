@@ -421,6 +421,12 @@ html.android .tabs{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 .qa-grid.play .qa{opacity:0;animation:heroUp .5s cubic-bezier(.2,.8,.2,1) both}
 .qa-grid.play .qa:nth-child(1){animation-delay:.5s}.qa-grid.play .qa:nth-child(2){animation-delay:.58s}.qa-grid.play .qa:nth-child(3){animation-delay:.66s}
 @media(prefers-reduced-motion:reduce){.hero,.hero:before,.hero:after,.hero-live i.on,.hero.play,.hero.play *,.qa-grid.play .qa{animation:none!important;opacity:1!important}}
+.sc-here{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:6px 16px 2px;scrollbar-width:none;background:var(--bg);flex:none}
+.sc-here::-webkit-scrollbar{display:none}
+.sc-hl{flex:none;font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--mu)}
+.sc-hp{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 1px var(--bd);white-space:nowrap}
+.sc-hp i{width:8px;height:8px;border-radius:50%;background:var(--grn)}
+html.kb #chatov .ch-i{padding-bottom:10px}
 </style></head><body><div class="w" id="v"></div><div class="tabs" id="nav"></div><div id="ovl"></div><div id="chatov"></div><div id="gameov"></div><div id="fab" onclick="openChat()"></div><div id="perov"></div>
 <script>
 const P=["Appal","Uly","Miu","Raya","Aslan","Reesha"],CP=["Appal & Uly","Miu & Raya","Aslan & Reesha"],COL=["#ff9500","#af52de","#30b0c7"],GST=8;
@@ -574,11 +580,16 @@ function markRead(){
 }
 function openChat(){
  chatOpen=true;chatov.style.display="block";fabUpd();
- chatov.innerHTML=`<div class="chat"><div class="ch-h"><button class="pill sc-back" onclick="closeChat()" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="sc-av">${P.slice(0,4).map((n,i)=>`<i style="background:${COL[cpOf(i)]}">${n[0]}</i>`).join("")}</div><div class="sc-t"><b>Squad</b><small id="chon"></small></div><button class="pill dl" onclick="clearChat()">Clear</button></div><div class="ch-m" id="cm"></div><div class="cty" id="cty"></div><div id="crp"></div><div class="ch-i"><button class="sc-ib" onclick="document.getElementById('cfile').click()" aria-label="Send a photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><input type="file" id="cfile" accept="image/*" hidden onchange="pickChatImg(this)"><input id="ci" autocomplete="off" placeholder="Send a chat" oninput="onTyping()" enterkeyhint="send" onkeydown="if(event.key==='Enter')sendChat()"><button class="sc-send" onclick="sendChat()" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6l.1 6.5L15 12 3.5 13.9z"/></svg></button></div></div>`;
+ chatov.innerHTML=`<div class="chat"><div class="ch-h"><button class="pill sc-back" onclick="closeChat()" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="sc-av">${P.slice(0,4).map((n,i)=>`<i style="background:${COL[cpOf(i)]}">${n[0]}</i>`).join("")}</div><div class="sc-t"><b>Squad</b><small id="chon"></small></div><button class="pill dl" onclick="clearChat()">Clear</button></div><div class="ch-m" id="cm"></div><div class="cty" id="cty"></div><div id="crp"></div><div class="sc-here" id="chhere"></div><div class="ch-i"><button class="sc-ib" onclick="document.getElementById('cfile').click()" aria-label="Send a photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><input type="file" id="cfile" accept="image/*" hidden onchange="pickChatImg(this)"><input id="ci" autocomplete="off" placeholder="Send a chat" oninput="onTyping()" enterkeyhint="send" onkeydown="if(event.key==='Enter')sendChat()"><button class="sc-send" onclick="sendChat()" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6l.1 6.5L15 12 3.5 13.9z"/></svg></button></div></div>`;
 updateChat(true);pullChat();swipeInit();sweep();
 }
 function closeChat(){chatOpen=false;chatov.style.display="none";chatov.innerHTML="";fabUpd();render()}
 const SNAP_COLS=["#4c8bf5","#a259ff","#ff9f1c","#17c3b2","#ff5da2","#7bd13f"],snapCol=p=>p===ME?"#f23c57":SNAP_COLS[p%SNAP_COLS.length];
+function hereUpd(){
+ const h=document.getElementById("chhere");if(!h||!chatOpen)return;
+ const on=P.map((p,i)=>({p,i})).filter(x=>isOn(x.i)||x.i===ME);
+ h.innerHTML='<span class="sc-hl">Online</span>'+on.map(x=>`<span class="sc-hp"><i></i>${x.i===ME?"You":esc(x.p)}</span>`).join("");
+}
 function updateChat(force){
  const m=document.getElementById("cm");if(!m||!chatOpen)return;if(swp&&!force)return;
  const near=force||m.scrollHeight-m.scrollTop-m.clientHeight<80;
@@ -589,7 +600,7 @@ function updateChat(force){
   const pm=chatMsgs[k-1],first=!pm||pm.from!==x.from,col=snapCol(x.from),av=first?`<div class="sn" style="color:${col}">${mine?"ME":esc(String(P[x.from]).toUpperCase())}</div>`:"";
   const sn=seenAt[x.id]?`<div class="seen">Seen by ${seenAt[x.id].join(", ")}</div>`:"";
   return `<div class="mr ${mine?"me":""}${first?" first":""}" style="--sc:${col}" data-id="${x.id}"><i class="swi">↩</i>${av}<div class="mc">${msgBubble(x,mine,t)}${rxRow(x.id)}${sn}</div></div>`}).join(""):emptyS("chat","No messages yet","Say hi to the squad!"));
- const o=document.getElementById("chon");if(o){const on=P.filter((p,i)=>isOn(i)||i===ME).length;o.textContent=on+" of "+P.length+" online"}
+ const o=document.getElementById("chon");if(o){const on=P.filter((p,i)=>isOn(i)||i===ME).length;o.textContent=on+" of "+P.length+" online"}hereUpd();
  if(near)m.scrollTop=m.scrollHeight;markRead();typUpd();if(m.querySelector('[data-ci]'))loadChatImgs();
 }
 const RX=["👍🏼","👎","❤️","🥱","🖕","🤦"];
@@ -1900,10 +1911,12 @@ window.addEventListener("beforeunload",e=>{if(billDirty()){e.preventDefault();e.
 function go(k){if(k!="new"&&billDirty()){confirmLeaveBill().then(ok=>{if(ok){D=blank();dSnapE="";go(k)}});return}tab=k;ob=null;if(k=="new")nbPick=true;if(k=="dash")heroPlay=true;if(k=="game")openGame();else if(gameOpen)closeGame();render();sc2(0);v.classList.remove("tabin");void v.offsetWidth;v.classList.add("tabin")}
 ["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault()));
 document.addEventListener("touchmove",ev=>{if(ev.touches.length>1)ev.preventDefault()},{passive:false});
+let kbWas=false;
 function fitScreen(){
  try{
   const de=document.documentElement,b=document.body,vv=window.visualViewport;
-  if(de.classList.contains("android")){const AH=Math.round((vv&&vv.height)||innerHeight);b.style.height=AH+"px";b.style.bottom="auto";de.style.height=AH+"px";return}
+  const kb=!!(vv&&vv.height<innerHeight-120);
+  if(de.classList.contains("android")){const AH=Math.round((vv&&vv.height)||innerHeight);b.style.height=AH+"px";b.style.bottom="auto";b.style.top="0px";de.style.height=AH+"px";de.classList.toggle("kb",AH<screen.height*.75);kbStick(AH<screen.height*.75);return}
   const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
   let H=innerHeight;
   if(standalone){
@@ -1911,20 +1924,27 @@ function fitScreen(){
    const probe=document.createElement("div");probe.style.cssText="position:fixed;top:0;left:0;width:1px;height:100lvh;visibility:hidden;pointer-events:none";
    b.appendChild(probe);const lvh=probe.getBoundingClientRect().height||0;probe.remove();
    H=Math.max(innerHeight,lvh);
-   const kb=vv&&vv.height<innerHeight-120;
-   if(kb)H=Math.round(vv.height); /* keep inputs above the on-screen keyboard */
+   if(kb)H=Math.round(vv.height); /* keyboard open: end right above the keyboard */
    else{const portrait=innerWidth<innerHeight,sh=portrait?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);if(sh>H&&sh-H<140)H=sh}
   }else if(vv)H=Math.round(vv.height);
   b.style.height=H+"px";b.style.bottom="auto";de.style.height=H+"px";
-  window.scrollTo(0,0);
+  b.style.minHeight=kb?"0px":"";de.style.minHeight=kb?"0px":""; /* the 100lvh minimum would keep the page behind the keyboard */
+  /* follow the visible area when iOS slides the page up for the keyboard */
+  b.style.top=(kb&&vv?Math.max(0,Math.round(vv.offsetTop)):0)+"px";
+  de.classList.toggle("kb",kb);kbStick(kb);
+  if(!kb)window.scrollTo(0,0);
  }catch(e){}
 }
+function kbStick(kb){
+ if(kb===kbWas)return;kbWas=kb;
+ if(typeof chatOpen!=="undefined"&&chatOpen){const m=document.getElementById("cm");if(m)setTimeout(()=>{m.scrollTop=m.scrollHeight},60)}
+}
 applyZoom(appZoom);fitScreen();setTimeout(fitScreen,300);setTimeout(fitScreen,1200);
-if(window.visualViewport){visualViewport.addEventListener("resize",fitScreen);visualViewport.addEventListener("scroll",()=>window.scrollTo(0,0))}
+if(window.visualViewport){visualViewport.addEventListener("resize",fitScreen);visualViewport.addEventListener("scroll",fitScreen)}
 window.addEventListener("resize",fitScreen);window.addEventListener("orientationchange",()=>setTimeout(fitScreen,250));window.addEventListener("pageshow",fitScreen);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)fitScreen()});
-document.addEventListener("focusin",e=>{fitScreen();const t=e.target;if(t&&t.scrollIntoView&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))setTimeout(()=>{try{t.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}},350)});
-document.addEventListener("focusout",()=>setTimeout(fitScreen,120));
+document.addEventListener("focusin",e=>{fitScreen();const t=e.target;if(t&&t.scrollIntoView&&/INPUT|TEXTAREA|SELECT/.test(t.tagName)&&!(t.closest&&t.closest("#chatov")))setTimeout(()=>{try{t.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}},350)});
+document.addEventListener("focusout",()=>{setTimeout(fitScreen,120);setTimeout(fitScreen,450)});
 /* ---- v3: delete chats, auto-expiry (messages 5 days, photos 2 days), swipe to reply ---- */
 const DAYMS=864e5,CHAT_TTL=5*DAYMS,IMG_TTL=2*DAYMS;
 let swp=null,swpAt=0,lastSweep=0,hid={},clearedAt=0,imgDone={};
@@ -1994,7 +2014,7 @@ function swipeInit(){
  };
  m.addEventListener("pointerup",end);m.addEventListener("pointercancel",end);
 }
-resolveMe();render();pull();beat();window.addEventListener("load",()=>setTimeout(()=>{if(ME!==null&&notifOn())enableNotif(true)},1500));setInterval(pull,5000);setInterval(beat,20000);setInterval(()=>{if(chatOpen)pullChat()},2500);
+resolveMe();render();pull();beat();window.addEventListener("load",()=>setTimeout(()=>{if(ME!==null&&notifOn())enableNotif(true)},1500));setInterval(pull,5000);setInterval(beat,20000);setInterval(()=>{if(chatOpen){pullChat();hereUpd()}},2500);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(ME!==null)fetch(`${DBU}/presence/${ME}.json`,{method:"PUT",body:JSON.stringify({t:0}),keepalive:true}).catch(()=>{})}else{pull();beat()}});
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
