@@ -1901,7 +1901,17 @@ window.addEventListener("beforeunload",e=>{if(billDirty()){e.preventDefault();e.
 function go(k){if(k!="new"&&billDirty()){confirmLeaveBill().then(ok=>{if(ok){D=blank();dSnapE="";go(k)}});return}tab=k;ob=null;if(k=="new")nbPick=true;if(k=="dash")heroPlay=true;if(k=="game")openGame();else if(gameOpen)closeGame();render();sc2(0);v.classList.remove("tabin");void v.offsetWidth;v.classList.add("tabin")}
 ["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault()));
 document.addEventListener("touchmove",ev=>{if(ev.touches.length>1)ev.preventDefault()},{passive:false});
-applyZoom(appZoom);
+function fitScreen(){
+ const b=document.body,vv=window.visualViewport;
+ let h=vv?vv.height:innerHeight,w=vv?vv.width:innerWidth;
+ /* iPhone Home Screen app: the page must cover the whole screen, status bar to home indicator */
+ if(navigator.standalone&&innerHeight>=innerWidth)h=Math.max(h,Math.max(screen.width,screen.height));
+ b.style.top="0";b.style.bottom="auto";b.style.height=h+"px";b.style.width=w+"px";
+}
+applyZoom(appZoom);fitScreen();
+if(window.visualViewport){visualViewport.addEventListener("resize",fitScreen);visualViewport.addEventListener("scroll",()=>{window.scrollTo(0,0);fitScreen()})}
+window.addEventListener("resize",fitScreen);window.addEventListener("orientationchange",()=>setTimeout(fitScreen,250));window.addEventListener("pageshow",fitScreen);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fitScreen,50)});
 /* ---- v3: delete chats, auto-expiry (messages 5 days, photos 2 days), swipe to reply ---- */
 const DAYMS=864e5,CHAT_TTL=5*DAYMS,IMG_TTL=2*DAYMS;
 let swp=null,swpAt=0,lastSweep=0,hid={},clearedAt=0,imgDone={};
