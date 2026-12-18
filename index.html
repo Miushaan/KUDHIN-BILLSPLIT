@@ -482,6 +482,29 @@ html.kb #chatov .ch-i{padding-bottom:10px}
 .mi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card))}
 .mt{flex:1;min-width:0}.mt b{display:block;font-size:15.5px;font-weight:650}.mt small{display:block;color:var(--mu);font-size:12.5px;margin-top:1px}
 .mch{color:var(--mu);flex:none;opacity:.7}
+
+/* ---- Overview swells: occasional huge waves behind the card text ---- */
+.hdc-swell{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.hdc-swell span{position:absolute;left:0;right:0;bottom:0;height:100%;transform:translateY(105%);animation:swl 17s ease-in-out infinite}
+.hdc-swell b{position:absolute;left:0;top:0;width:200%;height:100%;animation:wv 9s linear infinite}
+.hdc-swell svg{width:100%;height:100%;display:block}
+.hdc-swell path{fill:rgba(255,255,255,.15)}
+.hdc-swell.s2 span{animation-duration:23s;animation-delay:-9s}
+.hdc-swell.s2 b{animation-duration:13s;animation-direction:reverse}
+.hdc-swell.s2 path{fill:rgba(255,255,255,.1)}
+@keyframes swl{0%,42%{transform:translateY(105%)}60%{transform:translateY(8%)}70%{transform:translateY(22%)}78%{transform:translateY(14%)}92%,100%{transform:translateY(105%)}}
+
+/* ---- Header card: owe / owed boxes fill the card height, equal size ---- */
+.hdc-in{padding-right:142px}
+.hdc-amt{font-size:clamp(22px,7.4vw,30px)}
+.hdc-r{position:absolute;top:10px;bottom:10px;right:10px;width:124px;z-index:3;display:flex;flex-direction:column;gap:8px;text-align:center}
+.hdc-r div{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:14px;padding:4px 8px;background:rgba(255,255,255,.18);min-height:0}
+
+/* ---- Overview quick buttons: bigger, tighter ---- */
+.qrow{gap:6px;margin:4px 0 2px}
+.qb{gap:6px;padding:4px 0}
+.qb .ic{width:100%;height:68px;border-radius:20px}
+.qb .ic svg{width:28px;height:28px}
 /* ---- UX polish v2 ---- */
 html,body,.w,.sheet{overscroll-behavior-y:none!important}
 body{-webkit-font-smoothing:antialiased;letter-spacing:-.1px}
@@ -862,7 +885,7 @@ function dash(){
  const net=r2(got-owe),hr=new Date().getHours(),greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",pbs=budState(tSpend(mk),pbudget());
  const qi=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
  const sg=net>0.005?"+":net<-0.005?"−":"",wv=`<svg viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0 30Q150 0 300 30T600 30T900 30T1200 30V60H0Z"/></svg>`;
- let h=`<div class="hdw"><div class="hdc"><div class="hdc-in"><div class="hdc-l"><div class="hdc-hi"><i class="hdc-dot ${live?"on":""}"></i>${greet}, ${esc(P[ME])}</div><div class="hdc-amt" id="heroAmt" data-n="${Math.abs(net)}" data-s="${sg}">${sg}${mt(Math.abs(net))}</div><div class="hdc-sub">${net>0.005?"You are owed overall":net<-0.005?"You owe overall":"All settled"} · ${esc(CP[mc])}</div></div><div class="hdc-r"><div><small>You owe</small><b>${mt(owe)}</b></div><div><small>Owed to you</small><b>${mt(got)}</b></div></div></div><div class="hdc-wave"><span>${wv}</span><span>${wv}</span></div></div></div>
+ let h=`<div class="hdw"><div class="hdc"><div class="hdc-in"><div class="hdc-l"><div class="hdc-hi"><i class="hdc-dot ${live?"on":""}"></i>${greet}, ${esc(P[ME])}</div><div class="hdc-amt" id="heroAmt" data-n="${Math.abs(net)}" data-s="${sg}">${sg}${mt(Math.abs(net))}</div><div class="hdc-sub">${net>0.005?"You are owed overall":net<-0.005?"You owe overall":"All settled"} · ${esc(CP[mc])}</div></div><div class="hdc-r"><div><small>You owe</small><b>${mt(owe)}</b></div><div><small>Owed to you</small><b>${mt(got)}</b></div></div></div><div class="hdc-swell"><span><b>${wv}</b></span></div><div class="hdc-swell s2"><span><b>${wv}</b></span></div><div class="hdc-wave"><span>${wv}</span><span>${wv}</span></div></div></div>
  <div class="qrow">
  <button class="qb" onclick="go('hist')"><span class="ic">${qi('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>')}</span>Bills</button>
  <button class="qb" onclick="pq='';pxo={};go('prices')"><span class="ic">${qi('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>')}</span>Prices</button>
@@ -1944,8 +1967,7 @@ function menuPage(){
  const ic=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
  const row=(c,i,t,sub,fn)=>`<button class="mrow" onclick="${fn}"><span class="mi" style="--c:${c}">${ic(i)}</span><span class="mt"><b>${t}</b><small>${sub}</small></span><svg class="mch" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
  const col=COL[cpOf(ME)]||"var(--ac)";
- return `<div class="mprof"><div class="mav" style="background:${col}">${esc(String(P[ME])[0]||"?")}</div><div class="mpt"><b>${esc(P[ME])}</b><small>${esc(CP[cpOf(ME)])}</small></div><span class="mst ${live?"on":""}"><i></i>${live?"Live":"Offline"}</span></div>
- <div class="sh">Prices &amp; items</div><div class="l mlist">
+ return head("Menu",`Choose a section · ${esc(P[ME])}`)+`<div class="sh">Prices &amp; items</div><div class="l mlist">
   ${row("#12b886",'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',"Price check","Compare prices across shops","pq='';pxo={};go('prices')")}
   ${row("#5b5bf0",'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',"Item list","Manage items and common names","pq='';pxo={};ilq='';ilo=null;go('items')")}
  </div>
