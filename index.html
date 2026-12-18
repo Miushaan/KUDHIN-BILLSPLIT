@@ -450,6 +450,25 @@ html.kb #chatov .ch-i{padding-bottom:10px}
 .qb{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;font:inherit;font-size:12px;font-weight:600;color:var(--tx);cursor:pointer;padding:6px 0}
 .qb .ic{width:52px;height:52px;border-radius:18px;background:var(--card);border:1px solid var(--bd);color:var(--ac);display:grid;place-items:center;box-shadow:0 2px 8px rgba(20,20,60,.06)}
 .qb:active .ic{transform:scale(.94)}
+
+/* ---- Chat v2 ---- */
+#chatov .ch-i{align-items:flex-end}
+#chatov .ch-i input{min-height:46px;touch-action:manipulation}
+.sc-here{padding:4px 14px 8px;gap:6px;border-bottom:1px solid var(--bd)}
+.sc-hp{color:var(--mu);font-weight:600;transition:background .2s,color .2s}
+.sc-hp i{background:var(--mu);opacity:.45}
+.sc-hp.on{color:var(--grn);background:color-mix(in srgb,var(--grn) 13%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--grn) 40%,transparent)}
+.sc-hp.on i{background:var(--grn);opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,var(--grn) 25%,transparent)}
+.chat{overscroll-behavior:none}
+
+/* ---- Receipt preview ---- */
+.rcp{background:#fff;color:#111;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;padding:22px 18px 18px;margin-top:10px;border-radius:6px;box-shadow:0 6px 24px rgba(20,20,60,.15);
+ -webkit-mask:radial-gradient(circle 6px at 6px 100%,#0000 98%,#000) 0 100%/12px 51% repeat-x,linear-gradient(#000 0 0) 0 0/100% 50% no-repeat;mask:radial-gradient(circle 6px at 6px 100%,#0000 98%,#000) 0 100%/12px 51% repeat-x,linear-gradient(#000 0 0) 0 0/100% 50% no-repeat}
+.rcp .rh{text-align:center;font-weight:800;font-size:18px;margin-bottom:4px}
+.rcp .rc{text-align:center;color:#666;font-size:12px;line-height:1.5}
+.rcp .rd{border-top:1.5px dashed #aaa;margin:10px 0}
+.rcp .rr{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.rcp .rr span:first-child{min-width:0;overflow-wrap:anywhere}.rcp .rr span:last-child{white-space:nowrap}
+.rcp .rr.tt{font-weight:800;font-size:16px}
 /* ---- UX polish v2 ---- */
 html,body,.w,.sheet{overscroll-behavior-y:none!important}
 body{-webkit-font-smoothing:antialiased;letter-spacing:-.1px}
@@ -641,15 +660,21 @@ function markRead(){
 }
 function openChat(){
  chatOpen=true;chatov.style.display="block";fabUpd();
- chatov.innerHTML=`<div class="chat"><div class="ch-h"><button class="pill sc-back" onclick="closeChat()" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="sc-av">${P.slice(0,4).map((n,i)=>`<i style="background:${COL[cpOf(i)]}">${n[0]}</i>`).join("")}</div><div class="sc-t"><b>Squad</b><small id="chon"></small></div><button class="pill dl" onclick="clearChat()">Clear</button></div><div class="ch-m" id="cm"></div><div class="cty" id="cty"></div><div id="crp"></div><div class="sc-here" id="chhere"></div><div class="ch-i"><button class="sc-ib" onclick="document.getElementById('cfile').click()" aria-label="Send a photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><input type="file" id="cfile" accept="image/*" hidden onchange="pickChatImg(this)"><input id="ci" autocomplete="off" placeholder="Send a chat" oninput="onTyping()" enterkeyhint="send" onkeydown="if(event.key==='Enter')sendChat()"><button class="sc-send" onclick="sendChat()" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6l.1 6.5L15 12 3.5 13.9z"/></svg></button></div></div>`;
+ chatov.innerHTML=`<div class="chat"><div class="ch-h"><button class="pill sc-back" onclick="closeChat()" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="sc-t"><b>Squad</b><small id="chon"></small></div></div><div class="sc-here" id="chhere"></div><div class="ch-m" id="cm"></div><div class="cty" id="cty"></div><div id="crp"></div><div class="ch-i"><button class="sc-ib" onclick="document.getElementById('cfile').click()" aria-label="Send a photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><input type="file" id="cfile" accept="image/*" hidden onchange="pickChatImg(this)"><input id="ci" autocomplete="off" placeholder="Send a chat" oninput="onTyping()" enterkeyhint="send" onkeydown="if(event.key==='Enter')sendChat()"><button class="sc-send" onpointerdown="event.preventDefault()" ontouchend="event.preventDefault();sendChat()" onclick="sendChat()" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6l.1 6.5L15 12 3.5 13.9z"/></svg></button></div></div>`;
 updateChat(true);pullChat();swipeInit();sweep();
+ fitChat();{const ci=document.getElementById("ci");if(ci){try{ci.focus({preventScroll:true})}catch(_){}setTimeout(()=>{if(chatOpen&&document.activeElement!==ci)try{ci.focus({preventScroll:true})}catch(_){};fitChat()},120)}}
 }
-function closeChat(){chatOpen=false;chatov.style.display="none";chatov.innerHTML="";fabUpd();render()}
+function fitChat(){
+ if(!chatOpen)return;const vv=window.visualViewport,m=document.getElementById("cm");if(!vv)return;
+ const near=m?m.scrollHeight-m.scrollTop-m.clientHeight<120:false;
+ chatov.style.position="fixed";chatov.style.bottom="auto";chatov.style.top=Math.max(0,Math.round(vv.offsetTop))+"px";chatov.style.height=Math.round(vv.height)+"px";
+ if(near&&m)m.scrollTop=m.scrollHeight;
+}
+function closeChat(){chatOpen=false;chatov.style.height="";chatov.style.top="";chatov.style.bottom="";chatov.style.display="none";chatov.innerHTML="";fabUpd();render()}
 const SNAP_COLS=["#4c8bf5","#a259ff","#ff9f1c","#17c3b2","#ff5da2","#7bd13f"],snapCol=p=>p===ME?"#f23c57":SNAP_COLS[p%SNAP_COLS.length];
 function hereUpd(){
  const h=document.getElementById("chhere");if(!h||!chatOpen)return;
- const on=P.map((p,i)=>({p,i})).filter(x=>isOn(x.i)||x.i===ME);
- h.innerHTML='<span class="sc-hl">Online</span>'+on.map(x=>`<span class="sc-hp"><i></i>${x.i===ME?"You":esc(x.p)}</span>`).join("");
+ h.innerHTML=P.map((p,i)=>({p,i})).sort((a,b)=>(isOn(b.i)||b.i===ME)-(isOn(a.i)||a.i===ME)).map(x=>`<span class="sc-hp ${isOn(x.i)||x.i===ME?"on":""}"><i></i>${x.i===ME?"You":esc(x.p)}</span>`).join("");
 }
 function updateChat(force){
  const m=document.getElementById("cm");if(!m||!chatOpen)return;if(swp&&!force)return;
@@ -717,7 +742,7 @@ async function gnSend(){
  pendingMsgs=pendingMsgs.filter(p=>p.id!==id);pullChat();
 }
 async function sendChat(){
- const e=document.getElementById("ci"),t=((e&&e.value)||"").trim();if(!t)return;e.value="";
+ const e=document.getElementById("ci"),t=((e&&e.value)||"").trim();if(!t)return;e.value="";try{e.focus({preventScroll:true})}catch(_){}
  const id=snow(),msg={id,from:ME,text:t.slice(0,500)};if(replyTo){msg.re=replyTo;replyTo=null;crpUpd()}typingSent=0;fetch(`${DBU}/typing/${ME}.json`,{method:"PUT",body:"0"}).catch(()=>{});pendingMsgs.push(msg);chatMsgs.push(msg);updateChat(true);
  try{const r=await fetch(`${DBU}/chat/${id}.json`,{method:"PUT",body:JSON.stringify(msg)});if(!r.ok)throw 0;ping({id})}catch(x){showNotice("Message not sent. Check your connection.")}
  pendingMsgs=pendingMsgs.filter(p=>p.id!==id);if(e)e.focus();
@@ -818,6 +843,7 @@ const headB=(attrs,label,t,s)=>`<div class="hdr"><button class="pill" ${attrs}>$
 /* ---- dashboard ---- */
 const headBtn=(t,sub)=>`<div class="hrow"><h1>${t}</h1><button class="pill solid" onclick="openGame()">Game Night</button></div><div class="sub">${sub}</div>`;
 function dash(){
+ trip="All";
  const{d,pd,rm}=pairs(),mc=cpOf(ME),trips=[...new Set(S.bills.map(b=>b.trip).filter(Boolean))],mk=ldate().slice(0,7);
  const owe=sum(d[mc]),got=sum(d.map(r=>r[mc])),mine=S.cpays.filter(p=>p.status==="pending"&&(p.to===mc||p.from===mc)),toMe=mine.filter(p=>p.to===mc);
  const net=r2(got-owe),hr=new Date().getHours(),greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",pbs=budState(tSpend(mk),pbudget());
@@ -843,11 +869,10 @@ function dash(){
  {const tc=k=>{const tot=tSpend(k),lim=pbudget(),st=budState(tot,lim);return `<div class="li col" onclick="openPer()" style="cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px"><b>Total spending</b><span>${mh(tot)}</span></div>${lim>0?`<div style="display:flex;justify-content:space-between;gap:8px;margin-top:4px"><span class="mu">Total budgeted</span><span>${mh(lim)}</span></div>`:""}${st?`<div class="pb"><i style="width:${Math.min(100,st.p*100)}%;background:${st.bar}"></i></div><small class="${st.c}" style="display:block;margin-top:6px">${Math.round(st.p*100)}% used · ${st.t}</small>`:""}</div>`};
   const bc=(title,spent,lim)=>{const st=budState(spent,lim);return `<div class="li col" onclick="openPer()" style="cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px"><b>${title}</b><span>${mh(spent)}${lim>0?` <span class="mu">/ ${mh(lim)}</span>`:""}</span></div>${st?`<div class="pb"><i style="width:${Math.min(100,st.p*100)}%;background:${st.bar}"></i></div><small class="${st.c}" style="display:block;margin-top:6px">${Math.round(st.p*100)}% used · ${st.t}</small>`:""}</div>`};
   h+=`<div class="sh">This month</div><div class="l">${bc("Squad budget",sSpend(mk),budget(mc))}${tc(mk)}</div>`}
- h+=`<div class="l" style="margin-top:12px"><div class="li"><span>Trip</span><select onchange="trip=this.value;render()"><option>All</option>${trips.map(t=>`<option ${t==trip?"selected":""}>${esc(t)}</option>`).join("")}</select></div></div>`;
  let rows="";
  for(let a=0;a<3;a++)for(let b=0;b<3;b++)if(d[a][b]>0.005&&(a===mc||b===mc))rows+=`<div class="li"><span><b>${CP[a]}</b> owe <b>${CP[b]}</b><br><span class="neg">${mh(d[a][b])}</span>${pd[a][b]?` <small>· ${mh(pd[a][b])} awaiting confirmation</small>`:""}</span>${canC(a)&&rm[a][b]>0.005?`<button class="pill" onclick="openPay(${a},${b})">Pay</button>`:""}${canC(b)&&rm[a][b]>0.005?`<button class="pill" onclick="remind(${a},${b})">Remind</button>`:""}</div>`;
  h+=`<div class="sh">Who owes whom</div><div class="l">${rows||emptyS("ok","All settled","Nothing owed to or by your couple")}</div>`;
- h+=settleHtml(d)+spendCharts();
+ h+=settleHtml(d);
  if(mine.length)h+=`<div class="sh">Waiting for confirmation</div><div class="l">${mine.map(p=>payRow(p)).join("")}</div>`;
  setTimeout(heroCount,0);
  return h;
@@ -873,7 +898,40 @@ function payRow(p,bid){
 }
 function setPay(id,s){const p=S.cpays.find(x=>x.id==id);if(!p)return;p.status=s;p.by2=ME;save();rw("cpays",id,p).then(()=>ping({kind:"pay",id,status:s}));render()}
 function delPay(id){S.cpays=S.cpays.filter(b=>b.id!=id);save();rd("cpays",id);rd("slips",id);render()}
-function openPay(a,b,bid){const sel={};dues(true).filter(r=>r.from==a&&r.to==b&&r.rem>0.005&&(!bid||r.b.id==bid)).forEach(r=>sel[r.b.id]=true);sheet={t:"pay",from:a,to:b,sel,slip:""};render()}
+
+/* ---- Bill receipt preview (Pay sheet) ---- */
+function rcLines(b){
+ const c=calc(b),sm=k=>r2(sum(c.map(x=>+x[k]||0))),L=[];
+ L.push(["h",b.title||"Bill"],["c",(b.date||"")+(b.trip?" · "+b.trip:"")],["c","Paid by "+P[b.payer]],["hr"]);
+ (b.items||[]).forEach(it=>{const q=+it.q||1,pr=+it.p||0;if(it.n)L.push(["r",(q>1?q+" × ":"")+it.n,mt(pr)])});
+ L.push(["hr"],["r","Subtotal",mt(sm("sub"))]);
+ if(sm("sc")>0.004)L.push(["r","Service charge",mt(sm("sc"))]);
+ if(sm("gst")>0.004)L.push(["r","GST",mt(sm("gst"))]);
+ if(sm("ot")>0.004)L.push(["r","Other",mt(sm("ot"))]);
+ L.push(["t","Total",mt(sm("tot"))],["hr"],["c","Split by couple"]);
+ cTot(b).forEach((v,i)=>{if(v>0.004)L.push(["r",CP[i]+(i==cpOf(b.payer)?" (paid)":""),mt(v)])});
+ return L;
+}
+function rcHtml(b){
+ return `<div class="rcp">`+rcLines(b).map(l=>l[0]=="h"?`<div class="rh">${esc(l[1])}</div>`:l[0]=="c"?`<div class="rc">${esc(l[1])}</div>`:l[0]=="hr"?`<div class="rd"></div>`:`<div class="rr ${l[0]=="t"?"tt":""}"><span>${esc(l[1])}</span><span>${esc(l[2])}</span></div>`).join("")+`<div class="rc" style="margin-top:12px">Preview generated from the app</div></div>`;
+}
+function rcSave(){
+ const b=S.bills.find(x=>x.id==sheet.rc);if(!b)return;
+ const L=rcLines(b),W=640,lh=34,H=60+L.length*lh,c=document.createElement("canvas");c.width=W;c.height=H;
+ const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle="#111";let y=50;
+ L.forEach(l=>{
+  if(l[0]=="hr"){x.strokeStyle="#999";x.setLineDash([6,5]);x.beginPath();x.moveTo(30,y-12);x.lineTo(W-30,y-12);x.stroke();y+=lh/2;return}
+  x.font=(l[0]=="h"?"700 26px":l[0]=="t"?"700 22px":"20px")+" ui-monospace,Menlo,monospace";
+  if(l[0]=="h"||l[0]=="c"){x.textAlign="center";x.fillText(l[1],W/2,y)}
+  else{x.textAlign="left";x.fillText(String(l[1]).slice(0,26),30,y);x.textAlign="right";x.fillText(l[2],W-30,y)}
+  y+=lh});
+ c.toBlob(async bl=>{
+  const f=new File([bl],"bill.png",{type:"image/png"});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name=="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=(b.title||"bill")+".png";a.click();
+ });
+}
+function openPay(a,b,bid){const sel={};dues(true).filter(r=>r.from==a&&r.to==b&&r.rem>0.005&&(!bid||r.b.id==bid)).forEach(r=>sel[r.b.id]=true);sheet={t:"pay",from:a,to:b,sel,slip:"",rc:0};render()}
 async function pickSlip(inp){
  const file=inp.files[0];if(!file)return;
  const img=new Image(),url=URL.createObjectURL(file);
@@ -981,11 +1039,17 @@ function sheetHtml(){
   <div style="margin-top:8px"><img class="big" style="width:100%;border-radius:14px" src="${sheet.src}"></div>
   <div style="margin-top:20px"><button class="btn sec" onclick="sheet=null;render()">Close</button></div>
  </div></div>`;
+if((sheet.t=="pay"||sheet.t=="rc")&&sheet.rc){const rb=S.bills.find(x=>x.id==sheet.rc),bk=sheet.t=="rc"?"sheet=null;render()":"sheet.rc=0;render()";if(rb)return `<div class="fp"><div class="w">
+  ${headB(`style="margin-top:6px" onclick="${bk}"`,"‹ Back","Bill preview",esc(rb.title||""))}
+  ${rcHtml(rb)}
+  <div class="row2" style="margin-top:16px"><button class="btn sec" onclick="${bk}">Back</button><button class="btn" onclick="rcSave()">Save as image</button></div>
+ </div></div>`;if(sheet.t=="rc"){sheet=null;return ""}sheet.rc=0}
  const rows=dues(true).filter(r=>r.from==sheet.from&&r.to==sheet.to&&r.rem>0.005),tot=sum(rows.filter(r=>sheet.sel[r.b.id]).map(r=>r.rem));
  return `<div class="fp"><div class="w">
   ${headB(`style="margin-top:6px" onclick="sheet=null;render()"`,`‹ Cancel`,`Pay ${CP[sheet.to]}`,`${CP[sheet.from]} pay together. ${CP[sheet.to]} will confirm.`)}
   <div class="sh">Bills</div>
-  <div class="l">${rows.map(r=>`<div class="li"><span>${esc(r.b.title)}<br><small>${r.b.date}</small></span><span style="display:flex;gap:10px;align-items:center"><b>${mh(r.rem)}</b>${sw(sheet.sel[r.b.id],`sheet.sel[${r.b.id}]=this.checked;render()`)}</span></div>`).join("")||'<div class="li mu">Nothing left to pay</div>'}<div class="li"><b>Total</b><b>${mh(tot)}</b></div></div>
+  <div class="l">${rows.map(r=>`<div class="li"><span>${esc(r.b.title)}<br><small>${esc(r.b.date||"")} · paid by ${esc(P[r.b.payer])}<br>Bill ${mh(sum(cTot(r.b)))} · ${esc(CP[sheet.from])} share ${mh(r.owed)}${r.paid?` · paid ${mh(r.paid)}`:""}${r.pend?` · pending ${mh(r.pend)}`:""}</small></span><span style="display:flex;gap:8px;align-items:center"><button class="pill" onclick="sheet.rc=${r.b.id};render()">Preview</button><b>${mh(r.rem)}</b>${sw(sheet.sel[r.b.id],`sheet.sel[${r.b.id}]=this.checked;render()`)}</span></div>`).join("")||'<div class="li mu">Nothing left to pay</div>'}<div class="li"><b>Total</b><b>${mh(tot)}</b></div></div>
+  ${rows.filter(r=>sheet.sel[r.b.id]).length?`<div class="mu" style="font-size:12.5px;margin:8px 6px 0">This payment covers ${rows.filter(r=>sheet.sel[r.b.id]).length} bill${rows.filter(r=>sheet.sel[r.b.id]).length==1?"":"s"}: ${rows.filter(r=>sheet.sel[r.b.id]).map(r=>esc(r.b.title)).join(", ")}</div>`:""}
   <div class="sh">Payment slip</div>${sheet.slip?`<img class="big" style="width:100%;border-radius:14px;margin-bottom:8px" src="${sheet.slip}">`:""}
   <label class="btn sec" style="margin-top:8px"><input type="file" accept="image/*" hidden onchange="pickSlip(this)">${sheet.slip?"Change slip":"Upload slip"}</label>
   <div class="row2" style="margin-top:20px"><button class="btn sec" onclick="sheet=null;render()">Cancel</button><button class="btn" onclick="sendPay()">Send</button></div>
@@ -1829,7 +1893,7 @@ function billDetail(id){
  h+=`<div class="sh">Each person pays</div><div class="l">${c.map((y,i)=>y.tot>0?`<div class="li"><span><b>${P[i]}</b><br><small>Items ${f(y.sub)} · Service ${f(y.sc)} · GST ${f(y.gst)}${y.ot?` · Other ${f(y.ot)}`:""}</small></span><b>${mh(y.tot)}</b></div>`:"").join("")}</div>`;
  h+=`<div class="sh">Each couple pays</div><div class="l">${CP.map((n,k)=>`<div class="li"><span>${n}</span><b>${mh(c[2*k].tot+c[2*k+1].tot)}</b></div>`).join("")}</div>`;
  h+=duesPays(x);
- h+=`<div class="row2" style="margin-top:18px"><button class="btn sec" onclick="useTemplate(${x.id})">Use as template</button>${canAct(x.payer)||x.by===ME?`<button class="btn sec" onclick="editBill(${x.id})">Edit bill</button>`:""}</div>`;
+ h+=`<div style="margin-top:18px"><button class="btn" onclick="sheet={t:'rc',rc:${x.id}};render()">Preview bill</button></div><div class="row2" style="margin-top:10px"><button class="btn sec" onclick="useTemplate(${x.id})">Use as template</button>${canAct(x.payer)||x.by===ME?`<button class="btn sec" onclick="editBill(${x.id})">Edit bill</button>`:""}</div>`;
  if(canAct(x.payer)||x.by===ME)h+=`<div style="margin-top:10px"><button class="btn sec" style="color:var(--red)" onclick="delBill(${x.id})">Delete bill</button></div>`;
  return h;
 }
@@ -2022,7 +2086,7 @@ let kbWas=false;
 function fitScreen(){
  try{
   const de=document.documentElement,b=document.body,vv=window.visualViewport;
-  const kb=!!(vv&&vv.height<innerHeight-120);
+  const kb=!!(vv&&vv.height<innerHeight-120);fitChat();
   if(de.classList.contains("android")){const AH=Math.round((vv&&vv.height)||innerHeight);b.style.height=AH+"px";b.style.bottom="auto";b.style.top="0px";de.style.height=AH+"px";de.classList.toggle("kb",AH<screen.height*.75);kbStick(AH<screen.height*.75);return}
   const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
   let H=innerHeight;
