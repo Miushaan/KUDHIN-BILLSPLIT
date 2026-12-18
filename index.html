@@ -446,6 +446,9 @@ html.kb #chatov .ch-i{padding-bottom:10px}
 #scanov .sc-code{font-size:15px;font-weight:700;letter-spacing:.5px}
 #scanov .sc-hint{font-size:13px;opacity:.75}
 #scanov .sc-save{padding:15px;font-size:16px}
+#scanov .sc-sg{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:12px;padding:11px 14px;margin-bottom:6px;font-size:15px}
+#scanov .sc-sg small{opacity:.7}
+#scanov .sc-sg b{color:#5df2b0;font-size:13px}
 /* ---- UX polish v2 ---- */
 html,body,.w,.sheet{overscroll-behavior-y:none!important}
 body{-webkit-font-smoothing:antialiased;letter-spacing:-.1px}
@@ -1013,7 +1016,6 @@ function sheetHtml(){
   <div style="margin-top:8px"><img class="big" style="width:100%;border-radius:14px" src="${sheet.src}"></div>
   <div style="margin-top:20px"><button class="btn sec" onclick="sheet=null;render()">Close</button></div>
  </div></div>`;
-if(sheet.t=="pp")return ppSheet();
 if(sheet.t=="sc")return scSheet();
  if((sheet.t=="pay"||sheet.t=="rc")&&sheet.rc){const rb=S.bills.find(x=>x.id==sheet.rc),bk=sheet.t=="rc"?"sheet=null;render()":"sheet.rc=0;render()";if(rb)return `<div class="fp"><div class="w">
   ${headB(`style="margin-top:6px" onclick="${bk}"`,"‹ Back","Bill preview",esc(rb.title||""))}
@@ -1052,7 +1054,13 @@ function newBillOld(){
  <div class="sh">Preview</div><div class="l" id="pv"></div><div style="margin-top:16px"><button class="btn" onclick="saveBill()">${D.editId?"Save changes":"Save bill"}</button>${D.editId?`<button class="btn sec" style="margin-top:8px" onclick="D=blank();tab=\'hist\';render()">Cancel</button>`:""}</div>`;
  return h;
 }
-function pastItems(){const seen={},o=[];S.bills.forEach(b=>b.items.forEach(it=>{const n=(it.n||"").trim(),k=n.toLowerCase();if(n&&!seen[k]){seen[k]=1;const q=+it.q||1,incl=it.pm=="incl",p=+it.p||0;o.push({n,p,unit:r2((incl?p/(1+GST/100):p)/q),unitIncl:r2((incl?p:p*(1+GST/100))/q)})}}));return o}
+function regItems(){
+ const m={};
+ itemEntries().forEach(e=>{const k=nk(e.n);if(!k)return;const o=m[k];if(!o||e.date>o.date)m[k]=e});
+ Object.values(iNm()).forEach(r=>{if(r&&r.n&&!m[nk(r.n)])m[nk(r.n)]={n:r.n,uom:"NOS",uh:0,u:0,date:""}});
+ return Object.values(m).sort((a,b)=>b.date.localeCompare(a.date));
+}
+function pastItems(){const seen={},o=[];S.bills.forEach(b=>b.items.forEach(it=>{const n=(it.n||"").trim(),k=n.toLowerCase();if(n&&!seen[k]){seen[k]=1;const q=+it.q||1,incl=it.pm=="incl",p=+it.p||0;o.push({n,p,unit:r2((incl?p/(1+GST/100):p)/q),unitIncl:r2((incl?p:p*(1+GST/100))/q)})}}));regItems().forEach(e=>{const n=(e.n||"").trim(),k=n.toLowerCase();if(n&&!seen[k]){seen[k]=1;o.push({n,p:+e.uh||0,unit:e.u==null?r2((+e.uh||0)/(1+GST/100)):+e.u,unitIncl:+e.uh||0})}});return o}
 let nbPick=true;
 const manualCalc=b=>{const items=r2(sum((b.items||[]).map(i=>+i.p||0))),charges=r2((+b.scAmt||0)+(+b.gstAmt||0)+(+b.other||0));return{items,charges,total:r2(items+charges)}};
 function modeSeg(){return `<div style="margin-top:6px">${seg([["auto","Auto GST bill"],["manual","Manual bill"]],D.manual?"manual":"auto","((m)=>{D.manual=m=='manual';render()})")}</div>`}
@@ -1102,7 +1110,7 @@ function newChoice(){
  return head("New","What would you like to add?")+`<div class="l" style="margin-top:14px">
  <div class="li" onclick="nbPick=false;render();sc2(0)" style="cursor:pointer;padding:20px 16px"><span><b style="font-size:19px">Squad Split</b><br><small class="mu">Split a bill between the squad</small></span><span class="mu" style="font-size:22px">›</span></div>
  <div class="li" onclick="openPer();expSheet(0);pset.fromNew=true" style="cursor:pointer;padding:20px 16px"><span><b style="font-size:19px">Add personal expense</b><br><small class="mu">Go straight to the Add expense page</small></span><span class="mu" style="font-size:22px">›</span></div>
- <div class="li" onclick="ppStart()" style="cursor:pointer;padding:20px 16px"><span><b style="font-size:19px">Scan a product</b><br><small class="mu">Scan the barcode, then add shop, name, unit and price</small></span><span class="mu" style="font-size:22px">›</span></div></div>`}
+ <div class="li" onclick="scStart()" style="cursor:pointer;padding:20px 16px"><span><b style="font-size:19px">Scan a product</b><br><small class="mu">Scan the barcode to see supplier prices, add a price or register the item</small></span><span class="mu" style="font-size:22px">›</span></div></div>`}
 function newBill(){if(nbPick&&!D.editId)return newChoice();return D.v3?(D.manual?newBillManual():newBillV3()):newBillOld()}
 function toggleGst3(){D.gstEnabled=!D.gstEnabled;try{localStorage.setItem("squadgst3",D.gstEnabled?"1":"0")}catch(e){}render()}
 function scModeHtml(){if(!D||!D.v3||!(+D.scAmt||+D.other||(D.gPool&&(D.gstEnabled||D.items.some(it=>it.pm=="incl")))))return"";return `<div class="li col"><div class="mu" style="margin-bottom:6px">${D.gPool?"Share GST, service charge &amp; other charges":"Share extra charges"}</div>${seg([["ord","Equally (everyone involved)"],["prop","Proportional to items"]],D.scMode||"ord","((m)=>{D.scMode=m;prev();document.getElementById('scm').innerHTML=scModeHtml()})")}</div>`}
@@ -1156,11 +1164,23 @@ function prevV3(){
 }
 
 
-function pastPlaces(){const seen={},o=[];S.bills.forEach(b=>{const n=(b.title||"").trim(),k=n.toLowerCase();if(n&&n!=="Untitled bill"&&!seen[k]){seen[k]=1;o.push(n)}});return o}
+function allPlaces(){
+ const c={},add=p=>{p=(p||"").trim();if(!p||p=="Untitled bill")return;const k=p.toLowerCase();c[k]=c[k]||{p,n:0};c[k].n++};
+ (S.prices||[]).forEach(r=>add(r.place));
+ S.bills.forEach(b=>add(b.title));
+ try{per().exp.filter(e=>e.split||e.shop).forEach(e=>add(e.note))}catch(e){}
+ return Object.values(c).sort((a,b)=>b.n-a.n||a.p.localeCompare(b.p)).map(x=>x.p);
+}
+function placeMatches(q,max){
+ q=(q||"").trim().toLowerCase();
+ const st=x=>x.toLowerCase().startsWith(q)?1:0;
+ return allPlaces().filter(x=>(!q||x.toLowerCase().includes(q))&&x.toLowerCase()!==q).sort((a,b)=>st(b)-st(a)).slice(0,max||40);
+}
+function pastPlaces(){return allPlaces()}
 let plL=[],sugL=[];
 function plSug(){
  const q=(D.title||"").trim().toLowerCase(),e=document.getElementById("pls");if(!e)return;
- plL=q?pastPlaces().filter(x=>x.toLowerCase().includes(q)&&x.toLowerCase()!==q).sort((a,b)=>(b.toLowerCase().startsWith(q)?1:0)-(a.toLowerCase().startsWith(q)?1:0)).slice(0,40):[];
+ plL=q?placeMatches(q,40):[];
  e.style.display=plL.length?"block":"none";
  e.innerHTML=plL.map((x,i)=>`<div class="li" onclick="pickPlace(${i})" style="cursor:pointer;min-height:44px"><span>${esc(x)}</span></div>`).join("");
 }
@@ -1171,7 +1191,7 @@ function itSug(){
  e.style.display=sugL.length?"block":"none";
  e.innerHTML=sugL.map((x,i)=>`<div class="li" onclick="pickItem(${i})" style="cursor:pointer;min-height:44px"><span>${esc(x.n)}</span><span class="mu">${mh(sheet.v3?(sheet.pm=="incl"?x.unitIncl:x.unit):x.p)}</span></div>`).join("");
 }
-function pickItem(i){const x=sugL[i];if(!x)return;sheet.n=x.n;if(sheet.v3){sheet.pr=String(sheet.pm=="incl"?x.unitIncl:x.unit)}else{sheet.pm="bill";sheet.pr=String(x.p)}sheet.q=1;render()}
+function pickItem(i){const x=sugL[i];if(!x)return;sheet.n=x.n;if(sheet.v3){sheet.pr=String((sheet.pm=="incl"?x.unitIncl:x.unit)||"")}else{sheet.pm="bill";sheet.pr=String(x.p||"")}sheet.q=1;render()}
 
 
 
@@ -1237,12 +1257,28 @@ async function scanGot(code){
  if(f){scanClose();cb({name:f.rec.n,common:f.rec.c||"",code,known:true});return}
  const my=scn;my.code=code;
  const commons=[...new Set(Object.values(iNm()).map(r=>r&&r.c).filter(Boolean))];
- scanShell(`<div class="sc-top"><button onclick="scanClose()">‹ Cancel</button><b>New item</b><span></span></div><div class="sc-form"><div class="sc-code">Barcode ${esc(code)}</div><label>Item name<input id="snm" autocomplete="off" placeholder="As it is written on the bill"></label><label>Common name (optional)<input id="scn2" list="scl" autocomplete="off" placeholder="e.g. Coke can"></label><datalist id="scl">${commons.map(c=>`<option value="${esc(c)}">`).join("")}</datalist><div class="sc-hint" id="sch">Looking up the product name…</div><button class="sc-save" onclick="scanSave()">Save to item list</button></div>`);
+ scanShell(`<div class="sc-top"><button onclick="scanClose()">‹ Cancel</button><b>New item</b><span></span></div><div class="sc-form"><div class="sc-code">Barcode ${esc(code)}</div><label>Item name<input id="snm" autocomplete="off" placeholder="As it is written on the bill" oninput="scanSug()"></label><label>Common name (optional)<input id="scn2" list="scl" autocomplete="off" placeholder="e.g. Coke can"></label><datalist id="scl">${commons.map(c=>`<option value="${esc(c)}">`).join("")}</datalist><div id="scsg"></div><div class="sc-hint" id="sch">Looking up the product name…</div><button class="sc-save" onclick="scanSave()">Save to item list</button></div>`);
  const nm=await bcLookup(code);
  if(scn!==my)return;
  const el=document.getElementById("snm"),h=document.getElementById("sch");
  if(el&&nm&&!el.value)el.value=nm;
+ scanSug();
  if(h)h.textContent=nm?"Name found online. Change it to match your bills if needed.":"Not found online. Type the item name.";
+}
+let scanSgL=[];
+function scanSug(){
+ const e=document.getElementById("scsg"),el=document.getElementById("snm");if(!e||!el)return;
+ const q=nk(el.value);let all=itemListData().filter(g=>!g.rec.b),l=all;
+ if(q){const w=q.split(" ");l=all.filter(g=>{const t=nk(g.n+" "+(g.rec.c||""));return w.every(x=>t.includes(x))})}
+ const miss=q&&!l.length;if(miss)l=all;
+ scanSgL=l.slice().sort((a,b)=>(nk(b.n).startsWith(q)?1:0)-(nk(a.n).startsWith(q)?1:0)).slice(0,5);
+ e.innerHTML=scanSgL.length?`<div class="sc-hint" style="margin-bottom:6px">${miss?"No close match · items without a barcode":q?"Already in your list? Tap to attach this barcode":"Items without a barcode"}</div>`+scanSgL.map((g,i)=>`<div class="sc-sg" onclick="scanPick(${i})"><span>${esc(g.n)}${g.rec.c?` <small>${esc(g.rec.c)}</small>`:""}</span><b>Attach</b></div>`).join(""):"";
+}
+function scanPick(i){
+ const g=scanSgL[i];if(!g)return;
+ const n=document.getElementById("snm"),c=document.getElementById("scn2");
+ if(n)n.value=g.n;if(c&&g.rec.c)c.value=g.rec.c;
+ scanSug();scanSave();
 }
 function scanSave(){
  if(!scn||!scn.code)return;
@@ -1259,53 +1295,6 @@ function ilScan(k){scanOpen(r=>{const e=document.getElementById("bc_"+k);if(e)e.
 
 /* ---- Add product price (no bill needed) ---- */
 let ppLast="";
-function ppStart(){scanOpen(r=>ppFromCode(r.code),"Scan a product",true)}
-function ppScan(){scanOpen(r=>ppFromCode(r.code),"Scan a product",true)}
-function ppFromCode(code){
- const f=bcFind(code),s0=sheet&&sheet.t=="pp"?sheet:{t:"pp",n:"",place:ppLast,uom:"NOS",pr:"",uT:0};
- s0.code=code;if(f){s0.n=f.rec.n;s0.uT=0}sheet=s0;render();
- if(!f&&!s0.n)bcLookup(code).then(nm=>{if(nm&&sheet===s0&&!s0.n){s0.n=nm;const e=document.getElementById("ppn");if(e)e.value=nm;ppInfo()}});
-}
-function ppEntries(){const k=nk(iRec(sheet.n).c||sheet.n);return k?itemEntries().filter(e=>nk(iRec(e.n).c||e.n)==k):[]}
-function ppInfo(){
- const el=document.getElementById("ppinfo");if(!el||!sheet||sheet.t!="pp")return;
- const all=ppEntries(),pl=nk(sheet.place),here=pl?all.filter(e=>nk(e.place)==pl).sort((a,b)=>b.date.localeCompare(a.date)):[],cur=here[0];
- let h="";
- if(cur){
-  h=`<div class="sh">Already added at ${esc(cur.place)}</div><div class="l"><div class="li"><span><b>${esc(cur.n)}</b><br><small>${esc(dayLabel(cur.date))} · per ${esc(cur.uom)}</small></span><b>${mt(cur.uh)}</b></div>`+here.slice(1,4).map(x=>`<div class="li mu"><span>${esc(dayLabel(x.date))}</span><span>${mt(x.uh)}</span></div>`).join("")+`</div>`;
-  const v=+sheet.pr;if(v>0){const d=v-cur.uh;h+=`<div class="mu" style="margin:8px 8px">New price ${mt(v)} · ${Math.abs(d)<0.005?"same as before":(d>0?"▲ ":"▼ ")+mt(Math.abs(d))+" ("+Math.round(Math.abs(d)/cur.uh*100)+"%)"}</div>`}
- }else if(all.length){
-  const m={};all.forEach(e=>{const k=nk(e.place);if(!m[k]||e.date>m[k].date)m[k]=e});
-  const l=Object.values(m).sort((a,b)=>a.uh-b.uh);
-  h=`<div class="sh">Seen at other shops</div><div class="l">`+l.slice(0,4).map((x,i)=>`<div class="li"><span>${esc(x.place)}${i==0&&l.length>1?'<span class="cp" style="background:var(--grn);color:#fff">Lowest</span>':""}<br><small>${esc(dayLabel(x.date))} · per ${esc(x.uom)}</small></span><b>${mt(x.uh)}</b></div>`).join("")+`</div>`;
- }
- el.innerHTML=h;
- const b=document.getElementById("ppbtn");if(b)b.textContent=cur?"Update price":"Save price";
- if(cur&&!sheet.uT){sheet.uom=cur.uom;const u=document.getElementById("ppu");if(u)u.value=cur.uom}
-}
-function ppSheet(){
- const places=[...new Set((S.prices||[]).map(r=>(r.place||"").trim()).filter(Boolean))].sort(),uoms=[...new Set([...UOMS,"L",...itemEntries().map(e=>e.uom)])];
- setTimeout(ppInfo,0);
- return `<div class="fp"><div class="w">${headB(`style="margin-top:6px" onclick="sheet=null;render()"`,"‹ Cancel","Scan a product","Barcode scanned · add the shop, name, unit and price")}
- <div class="l"><div class="li"><span>Barcode</span><b>${esc(sheet.code||"–")}</b><button class="pill" onclick="ppScan()">Rescan</button></div>
- <div class="li"><span>Shop</span><input id="ppp" list="pps" autocomplete="off" placeholder="Shop name" value="${esc(sheet.place)}" oninput="sheet.place=this.value;ppInfo()"></div>
- <div class="li"><span>Product</span><input id="ppn" list="ppl" autocomplete="off" placeholder="Product name" value="${esc(sheet.n)}" oninput="sheet.n=this.value;ppInfo()"></div>
- <div class="li"><span>Unit</span><select id="ppu" onchange="sheet.uom=this.value;sheet.uT=1">${uoms.map(u=>`<option ${u==sheet.uom?"selected":""}>${esc(u)}</option>`).join("")}</select></div>
- <div class="li"><span>Price (incl. GST)</span><input id="ppr" inputmode="decimal" placeholder="0.00" value="${esc(sheet.pr)}" oninput="sheet.pr=this.value;ppInfo()"></div></div>
- <datalist id="ppl">${itemListData().map(g=>`<option value="${esc(g.n)}">`).join("")}</datalist><datalist id="pps">${places.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
- <div id="ppinfo"></div><div style="margin-top:16px"><button class="btn" id="ppbtn" onclick="ppSave()">Save price</button></div></div></div>`;
-}
-function ppSave(){
- const n=(sheet.n||"").trim(),pl=(sheet.place||"").trim(),v=+sheet.pr;
- if(!n)return showNotice("Enter the product name.");
- if(!pl)return showNotice("Enter the shop name.");
- if(!(v>0))return showNotice("Enter the price including GST.");
- const key="m"+cpOf(ME)+"_"+Date.now(),rec={key,date:today(),place:pl,items:[{n,uom:sheet.uom||"NOS",u:+(v/(1+GST/100)).toFixed(4),uh:+v.toFixed(4),q:1}]};
- if(sheet.code){const k=nh(nk(n)),r0=iNm()[k]||{};if(r0.b!==sheet.code){const rr={...r0,n,b:sheet.code};iNm()[k]=rr;wr("PUT","itemnames/"+k,rr)}}
- S.prices=(S.prices||[]).concat(rec);ppLast=pl;save();wr("PUT","prices/"+key,rec);
- sheet=null;pq=n;pxo={};go("prices");setTimeout(()=>shopAlerts(rec),400);
-}
-
 /* ---- Overview: scan a product (check supplier prices, add a price, register, attach barcode) ---- */
 function scanFabUpd(){
  try{
@@ -1324,13 +1313,7 @@ function scSuppliers(){
  scGroup().forEach(e=>{const pl=nk(e.place);if(!pl||!(e.uh>0))return;const o=m[pl];if(!o||e.date>o.date||(e.date==o.date&&e.key>o.key))m[pl]=e});
  return Object.values(m).sort((a,b)=>a.uh-b.uh);
 }
-function scPlaces(){
- const c={},add=p=>{p=(p||"").trim();if(!p||p=="Untitled bill")return;const k=p.toLowerCase();c[k]=c[k]||{p,n:0};c[k].n++};
- (S.prices||[]).forEach(r=>add(r.place));
- S.bills.forEach(b=>add(b.title));
- try{pastSplitPlaces().forEach(add)}catch(e){}
- return Object.values(c).sort((a,b)=>b.n-a.n||a.p.localeCompare(b.p)).map(x=>x.p);
-}
+function scPlaces(){return allPlaces()}
 function scDefaults(){
  const l=scGroup().sort((a,b)=>b.date.localeCompare(a.date));
  sheet.uom=l.length?l[0].uom:"NOS";sheet.uT=0;
@@ -1361,7 +1344,7 @@ function scUse(i){
 function scSug(){
  const e=document.getElementById("scsug");if(!e||!sheet||sheet.t!="sc")return;
  const q=nk(sheet.place),priced=new Set(scSuppliers().map(x=>nk(x.place)));
- scSugL=scPlaces().filter(p=>nk(p)!=q&&(!q||nk(p).includes(q))).sort((a,b)=>(nk(b).startsWith(q)?1:0)-(nk(a).startsWith(q)?1:0)).slice(0,q?40:8);
+ scSugL=placeMatches(sheet.place,q?40:8);
  e.style.cssText="max-height:220px;overflow-y:auto";
  e.innerHTML=scSugL.map((p,i)=>`<div class="li" style="background:var(--bg);min-height:44px;cursor:pointer" onclick="scSet(${i})"><span>${esc(p)}</span>${priced.has(nk(p))?'<small class="mu">has a price</small>':""}</div>`).join("");
 }
@@ -1751,11 +1734,11 @@ function pSplitPrev(){
 }
 let ppL=[],piL=[];
 const starts=(a,q)=>a.toLowerCase().startsWith(q)?0:1;
-function pastSplitPlaces(){const seen={},o=[],add=n=>{n=(n||"").trim();const k=n.toLowerCase();if(n&&n!=="Untitled bill"&&!seen[k]){seen[k]=1;o.push(n)}};per().exp.filter(e=>e.split||e.shop).forEach(e=>add(e.note));(S.prices||[]).forEach(r=>add(r.place));pastPlaces().forEach(add);return o}
+function pastSplitPlaces(){return allPlaces()}
 function pastSplitItems(){const seen={},o=[],add=(n,p)=>{n=(n||"").trim();const k=n.toLowerCase();if(n&&n!=="Item"&&!seen[k]){seen[k]=1;o.push({n,p:+p||0})}};per().exp.filter(e=>e.split).forEach(e=>arr(e.items).forEach(it=>add(it.n,it.p)));pastItems().forEach(x=>add(x.n,x.p));return o}
 function ppSug(){
  const q=((pset&&pset.note)||"").trim().toLowerCase(),e=document.getElementById("ppls");if(!e)return;
- ppL=q?pastSplitPlaces().filter(x=>x.toLowerCase().includes(q)&&x.toLowerCase()!==q).sort((a,b)=>starts(a,q)-starts(b,q)).slice(0,40):[];
+ ppL=q?placeMatches(q,40):[];
  e.style.display=ppL.length?"block":"none";
  e.innerHTML=ppL.map((x,i)=>`<div class="li" onclick="pickPPlace(${i})" style="cursor:pointer;min-height:44px"><span>${esc(x)}</span></div>`).join("");
 }
@@ -1766,7 +1749,7 @@ function piSug(){
  e.style.display=piL.length?"block":"none";
  e.innerHTML=piL.map((x,i)=>`<div class="li" onclick="pickPItem(${i})" style="cursor:pointer;min-height:44px"><span>${esc(x.n)}</span><span class="mu">${mh(x.p)}</span></div>`).join("");
 }
-function pickPItem(i){const x=piL[i];if(!x)return;pset.it.n=x.n;pset.it.pm="bill";pset.it.pr=String(x.p);pset.it.q=1;perRender()}
+function pickPItem(i){const x=piL[i];if(!x)return;pset.it.n=x.n;pset.it.pm="bill";pset.it.pr=String(x.p||"");pset.it.q=1;perRender()}
 function pItemSheet(k){
  const mc=cpOf(ME),p0=2*mc,p1=2*mc+1,it=k>=0?pset.items[k]:null,pm=it&&it.pm?it.pm:"bill",q=it?(it.q||1):1;
  pset.it={k,n:it?it.n:"",pm,pr:it?String(+(pm=="unit"?(+it.p||0)/q:(+it.p||0)).toFixed(2)):"",q,w:it?[...it.w]:[p0,p1]};
@@ -1880,7 +1863,7 @@ function shBody(x,catRow,newCatRow){
  <div class="sh">Check</div><div class="l" id="pspv">${shPrevHtml(r,x)}</div>`;
 }
 let shL=[];
-function pastShopItems(){const seen={},o=[];[...(S.prices||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).forEach(r=>arr(r.items).forEach(it=>{const n=(it.n||"").trim(),k=n.toLowerCase();if(n&&!seen[k]){seen[k]=1;o.push({n,uh:+it.uh||0,uom:it.uom||"NOS"})}}));return o}
+function pastShopItems(){const seen={},o=[];[...(S.prices||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).forEach(r=>arr(r.items).forEach(it=>{const n=(it.n||"").trim(),k=n.toLowerCase();if(n&&!seen[k]){seen[k]=1;o.push({n,uh:+it.uh||0,uom:it.uom||"NOS"})}}));regItems().forEach(e=>{const n=(e.n||"").trim(),k=n.toLowerCase();if(n&&!seen[k]){seen[k]=1;o.push({n,uh:+e.uh||0,uom:e.uom||"NOS"})}});return o}
 function shSug(){
  const q=((pset&&pset.it&&pset.it.n)||"").trim().toLowerCase(),e=document.getElementById("pils");if(!e)return;
  shL=q?pastShopItems().filter(x=>x.n.toLowerCase().includes(q)&&x.n.toLowerCase()!==q).sort((a,b)=>starts(a.n,q)-starts(b.n,q)).slice(0,40):[];
