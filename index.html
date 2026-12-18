@@ -432,7 +432,7 @@ html.kb #chatov .ch-i{padding-bottom:10px}
 /* ---- Overview v3: compact sticky header + wave ---- */
 .hdw{position:sticky;top:0;z-index:8;margin:0 -16px;padding:calc(env(safe-area-inset-top,0px) + 4px) 16px 10px;background:linear-gradient(var(--bg) 85%,transparent)}
 .hdc{position:relative;overflow:hidden;border-radius:22px;background:var(--grad);color:#fff;box-shadow:var(--sh2)}
-.hdc-in{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px 26px}
+.hdc-in{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px 40px}
 .hdc-hi{font-size:12.5px;font-weight:600;opacity:.9;display:flex;align-items:center;gap:6px}
 .hdc-dot{width:7px;height:7px;border-radius:50%;background:#ff8a8a;flex:none}.hdc-dot.on{background:#5df2b0;box-shadow:0 0 0 3px rgba(93,242,176,.28)}
 .hdc-amt{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1.1;margin-top:3px}
@@ -440,7 +440,7 @@ html.kb #chatov .ch-i{padding-bottom:10px}
 .hdc-r{display:flex;flex-direction:column;gap:6px;text-align:right}
 .hdc-r div{background:rgba(255,255,255,.16);border-radius:12px;padding:5px 10px}
 .hdc-r small{display:block;font-size:10px;opacity:.85;line-height:1.2}.hdc-r b{font-size:13.5px;white-space:nowrap}
-.hdc-wave{position:absolute;left:0;right:0;bottom:0;height:30px;z-index:1;pointer-events:none}
+.hdc-wave{position:absolute;left:0;right:0;bottom:0;height:56px;z-index:1;pointer-events:none}
 .hdc-wave span{position:absolute;left:0;bottom:0;width:200%;height:100%;animation:wv 7s linear infinite}
 .hdc-wave span+span{animation-duration:11s;animation-direction:reverse;height:80%}
 .hdc-wave svg{width:100%;height:100%;display:block}
@@ -469,6 +469,19 @@ html.kb #chatov .ch-i{padding-bottom:10px}
 .rcp .rd{border-top:1.5px dashed #aaa;margin:10px 0}
 .rcp .rr{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.rcp .rr span:first-child{min-width:0;overflow-wrap:anywhere}.rcp .rr span:last-child{white-space:nowrap}
 .rcp .rr.tt{font-weight:800;font-size:16px}
+
+/* ---- Menu v2 ---- */
+.mprof{display:flex;align-items:center;gap:14px;background:var(--grad);color:#fff;border-radius:24px;padding:16px 18px;margin-top:8px;box-shadow:var(--sh2)}
+.mav{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff;border:2px solid rgba(255,255,255,.55);flex:none}
+.mpt{flex:1;min-width:0}.mpt b{display:block;font-size:19px;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mpt small{opacity:.85;font-size:12.5px}
+.mst{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;background:rgba(255,255,255,.18);border-radius:99px;padding:5px 10px}
+.mst i{width:8px;height:8px;border-radius:50%;background:#ff8a8a}.mst.on i{background:#5df2b0;box-shadow:0 0 0 3px rgba(93,242,176,.28)}
+.mlist{overflow:hidden}
+.mrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--bd);padding:13px 16px;font:inherit;color:var(--tx);cursor:pointer}
+.mrow:last-child{border-bottom:0}.mrow:active{background:var(--ac2)}
+.mi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card))}
+.mt{flex:1;min-width:0}.mt b{display:block;font-size:15.5px;font-weight:650}.mt small{display:block;color:var(--mu);font-size:12.5px;margin-top:1px}
+.mch{color:var(--mu);flex:none;opacity:.7}
 /* ---- UX polish v2 ---- */
 html,body,.w,.sheet{overscroll-behavior-y:none!important}
 body{-webkit-font-smoothing:antialiased;letter-spacing:-.1px}
@@ -848,7 +861,7 @@ function dash(){
  const owe=sum(d[mc]),got=sum(d.map(r=>r[mc])),mine=S.cpays.filter(p=>p.status==="pending"&&(p.to===mc||p.from===mc)),toMe=mine.filter(p=>p.to===mc);
  const net=r2(got-owe),hr=new Date().getHours(),greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",pbs=budState(tSpend(mk),pbudget());
  const qi=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
- const sg=net>0.005?"+":net<-0.005?"−":"",wv=`<svg viewBox="0 0 1200 40" preserveAspectRatio="none"><path d="M0 22Q150 2 300 22T600 22T900 22T1200 22V40H0Z"/></svg>`;
+ const sg=net>0.005?"+":net<-0.005?"−":"",wv=`<svg viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0 30Q150 0 300 30T600 30T900 30T1200 30V60H0Z"/></svg>`;
  let h=`<div class="hdw"><div class="hdc"><div class="hdc-in"><div class="hdc-l"><div class="hdc-hi"><i class="hdc-dot ${live?"on":""}"></i>${greet}, ${esc(P[ME])}</div><div class="hdc-amt" id="heroAmt" data-n="${Math.abs(net)}" data-s="${sg}">${sg}${mt(Math.abs(net))}</div><div class="hdc-sub">${net>0.005?"You are owed overall":net<-0.005?"You owe overall":"All settled"} · ${esc(CP[mc])}</div></div><div class="hdc-r"><div><small>You owe</small><b>${mt(owe)}</b></div><div><small>Owed to you</small><b>${mt(got)}</b></div></div></div><div class="hdc-wave"><span>${wv}</span><span>${wv}</span></div></div></div>
  <div class="qrow">
  <button class="qb" onclick="go('hist')"><span class="ic">${qi('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>')}</span>Bills</button>
@@ -1928,13 +1941,21 @@ function setThemeMode(m){themeMode=m;try{localStorage.setItem("squadmode",m)}cat
 function setThemeAccent(k){themeAcc=k;try{localStorage.setItem("squadaccent",k)}catch(e){}applyTheme();render()}
 applyTheme();try{const mq=matchMedia("(prefers-color-scheme: dark)");(mq.addEventListener?mq.addEventListener.bind(mq,"change"):mq.addListener.bind(mq))(applyTheme)}catch(e){}
 function menuPage(){
- return head("Menu",`Choose a section · ${P[ME]}`)+
- `<div class="menu-grid">
-  <button class="menu-tile" onclick="go('account')"><span class="menu-icon">♙</span><b>Account</b><small>Profile and connection details</small></button>
-  <button class="menu-tile" onclick="pq='';pxo={};go('items')"><span class="menu-icon">☰</span><b>Item list</b><small>Manage items and common names</small></button>
-  <button class="menu-tile" onclick="go('mon')"><span class="menu-icon">▤</span><b>Squad monthly</b><small>Monthly squad spending and trends</small></button>
-  <button class="menu-tile" onclick="openPer()"><span class="menu-icon">◉</span><b>Personal Budget</b><small>Couple budget and personal expenses</small></button>
-  <button class="menu-tile" onclick="go('settings')"><span class="menu-icon">⚙</span><b>App Settings</b><small>Appearance, alerts and tools</small></button>
+ const ic=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+ const row=(c,i,t,sub,fn)=>`<button class="mrow" onclick="${fn}"><span class="mi" style="--c:${c}">${ic(i)}</span><span class="mt"><b>${t}</b><small>${sub}</small></span><svg class="mch" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
+ const col=COL[cpOf(ME)]||"var(--ac)";
+ return `<div class="mprof"><div class="mav" style="background:${col}">${esc(String(P[ME])[0]||"?")}</div><div class="mpt"><b>${esc(P[ME])}</b><small>${esc(CP[cpOf(ME)])}</small></div><span class="mst ${live?"on":""}"><i></i>${live?"Live":"Offline"}</span></div>
+ <div class="sh">Prices &amp; items</div><div class="l mlist">
+  ${row("#12b886",'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',"Price check","Compare prices across shops","pq='';pxo={};go('prices')")}
+  ${row("#5b5bf0",'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',"Item list","Manage items and common names","pq='';pxo={};ilq='';ilo=null;go('items')")}
+ </div>
+ <div class="sh">Money</div><div class="l mlist">
+  ${row("#ff9500",'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',"Squad monthly","Spending and trends by month","go('mon')")}
+  ${row("#f0436a",'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>',"Personal budget","Couple budget and expenses","openPer()")}
+ </div>
+ <div class="sh">Account &amp; app</div><div class="l mlist">
+  ${row("#4c8bf5",'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',"Account","Profile and connection","go('account')")}
+  ${row("#8e8e9f",'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',"App settings","Appearance, alerts and tools","go('settings')")}
  </div>`;
 }
 function account(){
