@@ -476,7 +476,16 @@ input[type=search],.li input[type=text],.li input[type=number]{font-weight:500}
 .emp{padding:34px 16px}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><div class="w" id="v"></div><div class="tabs" id="nav"></div><div id="ovl"></div><div id="chatov"></div><div id="gameov"></div><div id="fab" onclick="openChat()"></div><div id="perov"></div>
+
+/* ---- Overview: Scan product button + scan sheet ---- */
+#scanfab{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9;align-items:center;gap:9px;background:var(--ac);color:#fff;border:0;border-radius:99px;padding:13px 24px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.28);white-space:nowrap}
+html.android #scanfab{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+#scanfab:active{transform:translateX(-50%) scale(.97)}
+#v.hasscan{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+html.android #v.hasscan{padding-bottom:calc(158px + env(safe-area-inset-bottom,0px))}
+.scok{margin:10px 8px 0;color:var(--grn);font-weight:700;font-size:14px}
+.scnew{margin:6px 0 0;padding:12px 14px;border-radius:16px;background:var(--ac2);color:var(--ac);font-weight:600;font-size:14px}
+</style></head><body><div class="w" id="v"></div><div class="tabs" id="nav"></div><div id="ovl"></div><div id="chatov"></div><div id="gameov"></div><div id="fab" onclick="openChat()"></div><button id="scanfab" onclick="scStart()" aria-label="Scan product"></button><div id="perov"></div>
 <script>
 const P=["Appal","Uly","Miu","Raya","Aslan","Reesha"],CP=["Appal & Uly","Miu & Raya","Aslan & Reesha"],COL=["#ff9500","#af52de","#30b0c7"],GST=8;
 function sc2(n){const e=document.querySelector(".w");if(e)e.scrollTop=n}
@@ -614,6 +623,7 @@ function fabUpd(){
  const cb=document.getElementById("chatBg");if(cb){cb.textContent=n>99?"99+":n;cb.style.display=n?"flex":"none"}
  const show=false;
  f.style.display=show?"flex":"none";
+ scanFabUpd();
  f.innerHTML=`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>${n?`<em class="bg2">${n>99?"99+":n}</em>`:""}`;
 }
 function markRead(){
@@ -1004,6 +1014,7 @@ function sheetHtml(){
   <div style="margin-top:20px"><button class="btn sec" onclick="sheet=null;render()">Close</button></div>
  </div></div>`;
 if(sheet.t=="pp")return ppSheet();
+if(sheet.t=="sc")return scSheet();
  if((sheet.t=="pay"||sheet.t=="rc")&&sheet.rc){const rb=S.bills.find(x=>x.id==sheet.rc),bk=sheet.t=="rc"?"sheet=null;render()":"sheet.rc=0;render()";if(rb)return `<div class="fp"><div class="w">
   ${headB(`style="margin-top:6px" onclick="${bk}"`,"‹ Back","Bill preview",esc(rb.title||""))}
   ${rcHtml(rb)}
@@ -1293,6 +1304,156 @@ function ppSave(){
  if(sheet.code){const k=nh(nk(n)),r0=iNm()[k]||{};if(r0.b!==sheet.code){const rr={...r0,n,b:sheet.code};iNm()[k]=rr;wr("PUT","itemnames/"+k,rr)}}
  S.prices=(S.prices||[]).concat(rec);ppLast=pl;save();wr("PUT","prices/"+key,rec);
  sheet=null;pq=n;pxo={};go("prices");setTimeout(()=>shopAlerts(rec),400);
+}
+
+/* ---- Overview: scan a product (check supplier prices, add a price, register, attach barcode) ---- */
+function scanFabUpd(){
+ try{
+  const b=document.getElementById("scanfab");if(!b)return;
+  const show=ready&&ME!==null&&!(lg&&lg.mode&&lg.mode.startsWith("chg"))&&tab=="dash"&&!sheet&&!chatOpen&&!gameOpen&&!perOpen;
+  b.style.display=show?"flex":"none";
+  if(!b.innerHTML)b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg>Scan product';
+  const w=document.getElementById("v");if(w)w.classList.toggle("hasscan",show);
+ }catch(e){}
+}
+let scSugL=[],scLinkL=[];
+function scStart(){scanOpen(r=>scFromCode(r.code),"Scan a product",true)}
+function scGroup(){const k=nk(iRec(sheet.n).c||sheet.n);return k?itemEntries().filter(e=>nk(iRec(e.n).c||e.n)==k):[]}
+function scSuppliers(){
+ const m={};
+ scGroup().forEach(e=>{const pl=nk(e.place);if(!pl||!(e.uh>0))return;const o=m[pl];if(!o||e.date>o.date||(e.date==o.date&&e.key>o.key))m[pl]=e});
+ return Object.values(m).sort((a,b)=>a.uh-b.uh);
+}
+function scPlaces(){
+ const c={},add=p=>{p=(p||"").trim();if(!p||p=="Untitled bill")return;const k=p.toLowerCase();c[k]=c[k]||{p,n:0};c[k].n++};
+ (S.prices||[]).forEach(r=>add(r.place));
+ S.bills.forEach(b=>add(b.title));
+ try{pastSplitPlaces().forEach(add)}catch(e){}
+ return Object.values(c).sort((a,b)=>b.n-a.n||a.p.localeCompare(b.p)).map(x=>x.p);
+}
+function scDefaults(){
+ const l=scGroup().sort((a,b)=>b.date.localeCompare(a.date));
+ sheet.uom=l.length?l[0].uom:"NOS";sheet.uT=0;
+ const has=new Set(scSuppliers().map(x=>nk(x.place)));
+ sheet.place=ppLast&&!has.has(nk(ppLast))?ppLast:"";
+}
+function scFromCode(code){
+ code=String(code).trim();
+ const f=bcFind(code),s0={t:"sc",code,known:!!f,n:f?f.rec.n:"",c:"",place:"",pr:"",uom:"NOS",uT:0,saved:""};
+ sheet=s0;scDefaults();render();
+ if(!f)bcLookup(code).then(nm=>{
+  if(sheet!==s0||s0.known||s0.n||!nm)return;
+  s0.n=nm;const e=document.getElementById("scn");if(e)e.value=nm;scLink();
+ });
+}
+function scSupHtml(){
+ const l=scSuppliers();
+ if(!l.length)return `<div class="l"><div class="li mu">No supplier prices yet. Add the first one below.</div></div>`;
+ return `<div class="l">`+l.map((x,i)=>`<div class="li" onclick="scUse(${i})" style="cursor:pointer"><span>${esc(x.place)}${i==0&&l.length>1?'<span class="cp" style="background:var(--grn);color:#fff;margin-left:6px">Lowest</span>':""}<br><small>${esc(dayLabel(x.date))} · per ${esc(x.uom)}</small></span><b>${mt(x.uh)}</b></div>`).join("")+`</div><div class="mu" style="margin:6px 12px 0;font-size:12.5px">Prices include GST. Tap a supplier to update its price.</div>`;
+}
+function scUse(i){
+ const x=scSuppliers()[i];if(!x)return;
+ sheet.place=x.place;sheet.uom=x.uom;sheet.uT=0;sheet.saved="";
+ const p=document.getElementById("scp"),u=document.getElementById("scu"),r=document.getElementById("scpr");
+ if(p)p.value=x.place;if(u)u.value=x.uom;if(r)r.focus();
+ scSugHide();scInfo();
+}
+function scSug(){
+ const e=document.getElementById("scsug");if(!e||!sheet||sheet.t!="sc")return;
+ const q=nk(sheet.place),priced=new Set(scSuppliers().map(x=>nk(x.place)));
+ scSugL=scPlaces().filter(p=>nk(p)!=q&&(!q||nk(p).includes(q))).sort((a,b)=>(nk(b).startsWith(q)?1:0)-(nk(a).startsWith(q)?1:0)).slice(0,q?40:8);
+ e.style.cssText="max-height:220px;overflow-y:auto";
+ e.innerHTML=scSugL.map((p,i)=>`<div class="li" style="background:var(--bg);min-height:44px;cursor:pointer" onclick="scSet(${i})"><span>${esc(p)}</span>${priced.has(nk(p))?'<small class="mu">has a price</small>':""}</div>`).join("");
+}
+function scSugHide(){const e=document.getElementById("scsug");if(e)e.innerHTML=""}
+function scSet(i){
+ const p=scSugL[i];if(p==null)return;
+ sheet.place=p;const e=document.getElementById("scp");if(e)e.value=p;
+ scSugHide();scInfo();const r=document.getElementById("scpr");if(r)r.focus();
+}
+function scInfo(){
+ const el=document.getElementById("scinfo");if(!el||!sheet||sheet.t!="sc")return;
+ const pl=nk(sheet.place),cur=pl?scSuppliers().find(x=>nk(x.place)==pl):null;
+ let h="";
+ if(cur){
+  h=`<div class="mu" style="margin:10px 8px 0">Current price at ${esc(cur.place)}: <b>${mt(cur.uh)}</b> · ${esc(dayLabel(cur.date))}. Saving adds the new price.</div>`;
+  const v=+sheet.pr;if(v>0){const d=v-cur.uh;h+=`<div class="mu" style="margin:4px 8px 0">New price ${mt(v)} · ${Math.abs(d)<0.005?"same as before":(d>0?"▲ ":"▼ ")+mt(Math.abs(d))+" ("+Math.round(Math.abs(d)/cur.uh*100)+"%)"}</div>`}
+  if(!sheet.uT){sheet.uom=cur.uom;const u=document.getElementById("scu");if(u)u.value=cur.uom}
+ }
+ el.innerHTML=h;
+ const b=document.getElementById("scbtn");if(b&&sheet.known)b.textContent=cur?"Update price":"Add supplier price";
+}
+function scLinkData(){
+ const q=nk(sheet.n);let all=itemListData().filter(g=>!g.rec.b),l=all;
+ if(q){const w=q.split(" ");l=all.filter(g=>{const t=nk(g.n+" "+(g.rec.c||""));return w.every(x=>t.includes(x))})}
+ const miss=q&&!l.length;
+ if(miss)l=all;
+ l=l.slice().sort((a,b)=>(nk(b.n).startsWith(q)?1:0)-(nk(a.n).startsWith(q)?1:0)).slice(0,8);
+ return{l,miss,q};
+}
+function scLink(){
+ const e=document.getElementById("sclink");if(!e||!sheet||sheet.t!="sc"||sheet.known)return;
+ const d=scLinkData();scLinkL=d.l;
+ if(!d.l.length){e.innerHTML="";return}
+ const title=d.miss?"No close match · items without a barcode":d.q?"Already in your list? Tap to attach this barcode":"Items without a barcode";
+ e.innerHTML=`<div class="sh">${title}</div><div class="l">`+d.l.map((g,i)=>{const l=g.last;return `<div class="li" onclick="scAttach(${i})" style="cursor:pointer"><span><b>${esc(g.n)}</b>${g.rec.c?`<span class="cp">${esc(g.rec.c)}</span>`:""}<br><small>${l?`${esc(l.place)} · ${esc(dayLabel(l.date))}`:"No purchases yet"}</small></span><span class="pill">Attach</span></div>`}).join("")+`</div>`;
+}
+async function scAttach(i){
+ const g=scLinkL[i];if(!g||!sheet)return;
+ if(!(await showConfirm(`Attach barcode ${sheet.code} to “${g.n}”?`,"Attach barcode","Attach")))return;
+ const rr=Object.assign({},iNm()[g.k]||{},{n:g.n,b:sheet.code});
+ iNm()[g.k]=rr;wr("PUT","itemnames/"+g.k,rr);save();
+ sheet.known=true;sheet.n=g.n;sheet.pr="";sheet.saved="Barcode attached to "+g.n;scDefaults();render();
+}
+function scAddPrice(n,pl,v,uom){
+ const key="m"+cpOf(ME)+"_"+Date.now(),rec={key,date:today(),place:pl,items:[{n,uom:uom||"NOS",u:+(v/(1+GST/100)).toFixed(4),uh:+v.toFixed(4),q:1}]};
+ S.prices=(S.prices||[]).concat(rec);ppLast=pl;save();wr("PUT","prices/"+key,rec);
+ return rec;
+}
+function scSave(){
+ const pl=(sheet.place||"").trim(),v=+sheet.pr;
+ if(!pl)return showNotice("Enter the supplier name.");
+ if(!(v>0))return showNotice("Enter the price including GST.");
+ const rec=scAddPrice(sheet.n,pl,v,sheet.uom);
+ sheet.saved="Saved "+mt(v)+" at "+pl;sheet.pr="";sheet.place="";sheet.uT=0;
+ render();setTimeout(()=>shopAlerts(rec),400);
+}
+function scRegister(){
+ const n=(sheet.n||"").trim(),c=(sheet.c||"").trim(),pl=(sheet.place||"").trim(),v=+sheet.pr,hasP=pl||String(sheet.pr).trim()!=="";
+ if(!n)return showNotice("Enter the item name.");
+ if(hasP){if(!pl)return showNotice("Enter the supplier name, or clear the price.");if(!(v>0))return showNotice("Enter the price including GST, or clear the supplier.")}
+ const k=nh(nk(n)),r0=iNm()[k]||{};
+ if(r0.b&&r0.b!==sheet.code)return showNotice("An item called “"+(r0.n||n)+"” already has a different barcode. Use another name.");
+ const rr=Object.assign({},r0,{n:r0.n||n,b:sheet.code});if(c)rr.c=c;
+ iNm()[k]=rr;wr("PUT","itemnames/"+k,rr);save();
+ let rec=null;if(hasP)rec=scAddPrice(rr.n,pl,v,sheet.uom);
+ sheet.known=true;sheet.n=rr.n;sheet.saved=hasP?"Registered and saved "+mt(v)+" at "+pl:"Item registered";sheet.pr="";sheet.uT=0;scDefaults();
+ render();if(rec)setTimeout(()=>shopAlerts(rec),400);
+}
+function scSheet(){
+ const uoms=[...new Set([...UOMS,"L",...itemEntries().map(e=>e.uom)])],known=sheet.known;
+ const commons=[...new Set(Object.values(iNm()).map(r=>r&&r.c).filter(Boolean))];
+ setTimeout(()=>{scLink();scInfo()},0);
+ const supplier=`<div class="li"><span>Supplier</span><input id="scp" autocomplete="off" placeholder="Shop / supplier name" value="${esc(sheet.place)}" oninput="sheet.place=this.value;sheet.saved='';scSug();scInfo()" onfocus="scSug()" onblur="setTimeout(scSugHide,200)"></div><div id="scsug"></div>`,
+  unitPrice=`<div class="li"><span>Unit</span><select id="scu" onchange="sheet.uom=this.value;sheet.uT=1">${uoms.map(u=>`<option ${u==sheet.uom?"selected":""}>${esc(u)}</option>`).join("")}</select></div><div class="li"><span>Price (incl. GST)</span><input id="scpr" inputmode="decimal" placeholder="0.00" value="${esc(sheet.pr)}" oninput="sheet.pr=this.value;sheet.saved='';scInfo()"></div>`;
+ const back=headB(`style="margin-top:6px" onclick="sheet=null;render()"`,"‹ Close",known?"Scanned product":"New barcode","Barcode "+esc(sheet.code));
+ if(known)return `<div class="fp"><div class="w">${back}
+ <div class="l"><div class="li"><span><b>${esc(sheet.n)}</b>${iRec(sheet.n).c?`<span class="cp">${esc(iRec(sheet.n).c)}</span>`:""}<br><small>${esc(sheet.code)}</small></span><button class="pill" onclick="scStart()">Rescan</button></div></div>
+ ${sheet.saved?`<div class="scok">✓ ${esc(sheet.saved)}</div>`:""}
+ <div class="sh">Suppliers</div>${scSupHtml()}
+ <div class="sh">Add another supplier price</div>
+ <div class="l">${supplier}${unitPrice}</div>
+ <div id="scinfo"></div><div style="margin-top:16px"><button class="btn" id="scbtn" onclick="scSave()">Add supplier price</button></div></div></div>`;
+ return `<div class="fp"><div class="w">${back}
+ <div class="scnew">This barcode isn’t registered yet. Register it as a new item, or attach it to an item you already have.</div>
+ <div class="sh">Item</div>
+ <div class="l"><div class="li"><span>Name</span><input id="scn" autocomplete="off" placeholder="Item name" value="${esc(sheet.n)}" oninput="sheet.n=this.value;scLink()"></div>
+ <div class="li"><span>Common name</span><input id="scc2" list="sccl" autocomplete="off" placeholder="Optional" value="${esc(sheet.c)}" oninput="sheet.c=this.value"></div></div>
+ <datalist id="sccl">${commons.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+ <div id="sclink"></div>
+ <div class="sh">First supplier price (optional)</div>
+ <div class="l">${supplier}${unitPrice}</div>
+ <div id="scinfo"></div><div style="margin-top:16px"><button class="btn" onclick="scRegister()">Register new item</button></div></div></div>`;
 }
 /* ---- Price alerts ---- */
 function priceAlerts(){
