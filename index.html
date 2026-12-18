@@ -1270,9 +1270,9 @@ function scanSug(){
  const e=document.getElementById("scsg"),el=document.getElementById("snm");if(!e||!el)return;
  const q=nk(el.value);let all=itemListData().filter(g=>!g.rec.b),l=all;
  if(q){const w=q.split(" ");l=all.filter(g=>{const t=nk(g.n+" "+(g.rec.c||""));return w.every(x=>t.includes(x))})}
- const miss=q&&!l.length;if(miss)l=all;
+ const miss=false;
  scanSgL=l.slice().sort((a,b)=>(nk(b.n).startsWith(q)?1:0)-(nk(a.n).startsWith(q)?1:0)).slice(0,5);
- e.innerHTML=scanSgL.length?`<div class="sc-hint" style="margin-bottom:6px">${miss?"No close match · items without a barcode":q?"Already in your list? Tap to attach this barcode":"Items without a barcode"}</div>`+scanSgL.map((g,i)=>`<div class="sc-sg" onclick="scanPick(${i})"><span>${esc(g.n)}${g.rec.c?` <small>${esc(g.rec.c)}</small>`:""}</span><b>Attach</b></div>`).join(""):"";
+ e.innerHTML=scanSgL.length?`<div class="sc-hint" style="margin-bottom:6px">${q?"From your Item list · tap to attach this barcode":"Item list · items without a barcode"}</div>`+scanSgL.map((g,i)=>`<div class="sc-sg" onclick="scanPick(${i})"><span>${esc(g.n)}${g.rec.c?` <small>${esc(g.rec.c)}</small>`:""}</span><b>Attach</b></div>`).join(""):"";
 }
 function scanPick(i){
  const g=scanSgL[i];if(!g)return;
@@ -1369,8 +1369,7 @@ function scInfo(){
 function scLinkData(){
  const q=nk(sheet.n);let all=itemListData().filter(g=>!g.rec.b),l=all;
  if(q){const w=q.split(" ");l=all.filter(g=>{const t=nk(g.n+" "+(g.rec.c||""));return w.every(x=>t.includes(x))})}
- const miss=q&&!l.length;
- if(miss)l=all;
+ const miss=false;
  l=l.slice().sort((a,b)=>(nk(b.n).startsWith(q)?1:0)-(nk(a.n).startsWith(q)?1:0)).slice(0,8);
  return{l,miss,q};
 }
@@ -1378,7 +1377,7 @@ function scLink(){
  const e=document.getElementById("sclink");if(!e||!sheet||sheet.t!="sc"||sheet.known)return;
  const d=scLinkData();scLinkL=d.l;
  if(!d.l.length){e.innerHTML="";return}
- const title=d.miss?"No close match · items without a barcode":d.q?"Already in your list? Tap to attach this barcode":"Items without a barcode";
+ const title=d.q?"From your Item list · tap to attach this barcode":"Item list · items without a barcode";
  e.innerHTML=`<div class="sh">${title}</div><div class="l">`+d.l.map((g,i)=>{const l=g.last;return `<div class="li" onclick="scAttach(${i})" style="cursor:pointer"><span><b>${esc(g.n)}</b>${g.rec.c?`<span class="cp">${esc(g.rec.c)}</span>`:""}<br><small>${l?`${esc(l.place)} · ${esc(dayLabel(l.date))}`:"No purchases yet"}</small></span><span class="pill">Attach</span></div>`}).join("")+`</div>`;
 }
 async function scAttach(i){
@@ -1960,19 +1959,60 @@ function itemListHtml(){
  return `<datalist id="cnl">${commons.map(c=>`<option value="${esc(c)}">`).join("")}</datalist><div class="l" style="margin-top:12px">`+all.map(g=>{
   const open=ilo===g.k,l=g.last;
   return `<div class="li" onclick="ilTgl('${g.k}')" style="cursor:pointer${g.rec.h?";opacity:.55":""}"><span><b>${esc(g.n)}</b>${g.rec.c?`<span class="cp">${esc(g.rec.c)}</span>`:""}${g.rec.h?'<span class="cp">Hidden</span>':""}<br><small>${l?`${g.e.length} entr${g.e.length==1?"y":"ies"} · ${g.pl} place${g.pl==1?"":"s"} · ${esc(dayLabel(l.date))}`:"No purchases yet"}${g.rec.b?` · ${esc(g.rec.b)}`:""}</small></span><span style="text-align:right;white-space:nowrap"><b>${l?f(l.uh):"–"}</b><br><small class="mu">${open?"▴":"▾"}</small></span></div>`
-  +(open?`<div class="li col" style="background:var(--bg)"><div class="mu" style="margin-bottom:6px">Common name (shown in Price check, groups same items together)</div><div class="l"><div class="li"><input id="cn_${g.k}" list="cnl" autocomplete="off" placeholder="e.g. Coke can" value="${esc(g.rec.c||"")}" style="text-align:left"></div></div>
+  +(open?`<div class="li col" style="background:var(--bg)"><div class="mu" style="margin-bottom:6px">Item name</div><div class="l"><div class="li"><input id="nm_${g.k}" autocomplete="off" placeholder="Item name" value="${esc(g.n)}" style="text-align:left"></div></div>
+   <div class="mu" style="margin:12px 0 6px">Common name (shown in Price check, groups same items together)</div><div class="l"><div class="li"><input id="cn_${g.k}" list="cnl" autocomplete="off" placeholder="e.g. Coke can" value="${esc(g.rec.c||"")}" style="text-align:left"></div></div>
    <div class="mu" style="margin:12px 0 6px">Barcode</div><div class="l"><div class="li"><input id="bc_${g.k}" inputmode="numeric" autocomplete="off" placeholder="Not linked" value="${esc(g.rec.b||"")}" style="text-align:left"><button class="pill" onclick="ilScan('${g.k}')">Scan</button></div></div>
-   <div class="row2" style="margin-top:10px"><button class="btn sec" onclick="ilHide('${g.k}',${g.rec.h?0:1})">${g.rec.h?"Show in Price check":"Hide from Price check"}</button><button class="btn" onclick="ilSave('${g.k}')">Save</button></div>
+   <div class="row2" style="margin-top:10px"><button class="btn sec" onclick="ilHide('${g.k}',${g.rec.h?0:1})">${g.rec.h?"Show in Price check":"Hide from Price check"}</button><button class="btn" onclick="ilSave('${g.k}')">Save</button></div>${g.e.length?`<div class="mu" style="margin-top:10px;font-size:12.5px">Used in ${g.e.length} price entr${g.e.length==1?"y":"ies"}, so it can’t be deleted. Renaming it updates those bills and shop prices too.</div>`:`<div style="margin-top:10px"><button class="btn red" onclick="ilDel('${g.k}')">Delete item</button></div>`}
    <div class="sh" style="margin:14px 0 4px">Recent prices (incl. GST)</div>${g.e.slice(0,6).map(x=>`<div class="li mu" style="padding-left:0;padding-right:0"><span>${esc(x.place)}<br><small>${esc(dayLabel(x.date))} · ${esc(x.uom)}</small></span><b>${f(x.uh)}</b></div>`).join("")}</div>`:"");
  }).join("")+`</div>`+(total>all.length?`<div class="mu" style="margin:12px 14px">Showing ${all.length} of ${total}. Search to narrow down.</div>`:"");
 }
 function ilRes(){const e=document.getElementById("ilres");if(e)e.innerHTML=itemListHtml()}
 function ilTgl(k){ilo=ilo===k?null:k;ilRes()}
 function ilPut(k,rec){const g=itemListData().find(x=>x.k==k);rec.n=g?g.n:rec.n;if(!rec.c&&!rec.h&&!rec.b){delete iNm()[k];wr("DELETE","itemnames/"+k)}else{iNm()[k]=rec;wr("PUT","itemnames/"+k,rec)}save()}
-function ilSave(k){const el=document.getElementById("cn_"+k);{const bc=document.getElementById("bc_"+k),rr=Object.assign({},iNm()[k]||{},{c:((el&&el.value)||"").trim()}),bv=bc?bc.value.trim():rr.b;if(bv)rr.b=bv;else delete rr.b;ilPut(k,rr)}ilo=null;ilRes()}
-function ilHide(k,v){const el=document.getElementById("cn_"+k),c=el?el.value.trim():((iNm()[k]||{}).c||"");ilPut(k,Object.assign({},iNm()[k]||{},{c,h:v?1:0}));ilo=null;ilRes()}
+async function ilSave(k){
+ const g=itemListData().find(x=>x.k==k);if(!g)return;
+ const nmE=document.getElementById("nm_"+k),cE=document.getElementById("cn_"+k),bE=document.getElementById("bc_"+k);
+ const nn=nmE?nmE.value.trim().replace(/\s+/g," "):g.n,c=cE?cE.value.trim():(g.rec.c||""),bv=bE?bE.value.trim():(g.rec.b||"");
+ if(!nn)return showNotice("The item name can’t be empty.");
+ const nkNew=nh(nk(nn)),renamed=nn!==g.n;
+ if(nkNew!=k&&itemListData().some(x=>x.k==nkNew))return showNotice("An item called “"+nn+"” already exists. Choose a different name.");
+ if(bv){const o=itemListData().find(x=>x.k!=k&&x.rec.b&&x.rec.b==bv);if(o)return showNotice("Barcode "+bv+" is already linked to “"+o.n+"”.")}
+ const ch=[];
+ if(renamed)ch.push("Name: “"+g.n+"” → “"+nn+"”");
+ if(c!==(g.rec.c||""))ch.push("Common name: "+(g.rec.c?"“"+g.rec.c+"”":"none")+" → "+(c?"“"+c+"”":"none"));
+ if(bv!==(g.rec.b||""))ch.push("Barcode: "+(g.rec.b||"none")+" → "+(bv||"none"));
+ if(!ch.length){ilo=null;ilRes();return}
+ let msg=ch.join("\n");
+ if(renamed&&g.e.length)msg+="\n\nThe new name will replace the old one in "+g.e.length+" price entr"+(g.e.length==1?"y":"ies")+" in bills and shop prices.";
+ if(!(await showConfirm(msg,"Save changes to this item?","Save changes")))return;
+ if(renamed)ilRename(g,nn);
+ const base=Object.assign({},iNm()[nkNew]||iNm()[k]||{});
+ const rr=Object.assign(base,{n:nn,c});if(bv)rr.b=bv;else delete rr.b;
+ if(!rr.c)delete rr.c;
+ if(renamed&&nkNew!=k&&iNm()[k]){delete iNm()[k];wr("DELETE","itemnames/"+k)}
+ if(!rr.c&&!rr.h&&!rr.b){if(iNm()[nkNew]){delete iNm()[nkNew];wr("DELETE","itemnames/"+nkNew)}}
+ else{iNm()[nkNew]=rr;wr("PUT","itemnames/"+nkNew,rr)}
+ save();ilo=nkNew;ilRes();
+}
+function ilRename(g,nn){
+ const o=nk(g.n);
+ (S.prices||[]).forEach(r=>{let t=false;arr(r.items).forEach(it=>{if(nk(it.n)==o){it.n=nn;t=true}});if(t&&r.key)wr("PUT","prices/"+r.key,r)});
+ (S.bills||[]).forEach(b=>{let t=false;arr(b.items).forEach(it=>{if(nk(it.n)==o){it.n=nn;t=true}});if(t)rw("bills",b.id,b)});
+}
+async function ilDel(k){
+ const g=itemListData().find(x=>x.k==k);if(!g)return;
+ if(g.e.length)return showNotice("“"+g.n+"” is already in bills or shop prices, so it can’t be deleted. You can rename it or hide it from Price check instead.");
+ if(!(await showConfirm("Delete “"+g.n+"”"+(g.rec.b?" and its barcode "+g.rec.b:"")+" from the Item list? This can’t be undone.","Delete item","Delete",true)))return;
+ delete iNm()[k];wr("DELETE","itemnames/"+k);save();ilo=null;ilRes();
+}
+async function ilHide(k,v){
+ const g=itemListData().find(x=>x.k==k);if(!g)return;
+ if(!(await showConfirm(v?"Hide “"+g.n+"” from Price check?":"Show “"+g.n+"” in Price check again?","Confirm change",v?"Hide":"Show")))return;
+ const el=document.getElementById("cn_"+k),c=el?el.value.trim():((iNm()[k]||{}).c||"");
+ ilPut(k,Object.assign({},iNm()[k]||{},{c,h:v?1:0}));ilo=null;ilRes();
+}
 function itemsPage(){
- return headB(` style="margin-top:6px" onclick="go('menu')"`,"‹ Menu","Item list","Every item from your bills · tap one to manage it")
+ return headB(` style="margin-top:6px" onclick="go('menu')"`,"‹ Menu","Item list","Every item from your bills · tap one to edit it")
  +`<div class="l"><div class="li"><span>Search</span><input id="ilq" type="search" autocomplete="off" placeholder="Item, common name or shop" value="${esc(ilq)}" oninput="ilq=this.value;ilRes()"><button class="pill" onclick="ilScanTop()">Scan</button></div></div><div id="ilres">${itemListHtml()}</div>`;
 }
 function pxTgl(g,p){const k=g+"-"+p;pxo[k]=!pxo[k];priceRes()}
