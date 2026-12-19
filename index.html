@@ -29,6 +29,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.5px;margin:10px 0 2px}
 .li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;min-height:48px;border-bottom:.5px solid var(--bd)}.li:last-child{border:0}
 .li.col{display:block}
 .li small,.mu{color:var(--mu);font-size:13px}
+input,select,textarea,button{font-family:inherit}
 input,select{font:inherit;font-size:16px;color:var(--tx);background:transparent;border:0;outline:0;text-align:right;min-width:0;width:100%;-webkit-appearance:none;appearance:none}
 .li>input,.li>select{flex:1}.li>span:first-child{flex:none}
 .pos{color:var(--grn);font-weight:700}.neg{color:var(--red);font-weight:700}
@@ -190,7 +191,7 @@ button:active,.btn:active{opacity:.65}
 :root{--bg:#f4f5fb;--card:#fff;--tx:#14142b;--mu:#7a7a92;--ac:#5b5bf0;--ac2:#ececff;--bd:#e8e8f2;--red:#f0436a;--grn:#12b886;--bar:rgba(255,255,255,.8);--glass-bg:rgba(255,255,255,.78);--glass-bd:rgba(255,255,255,.7);--glass-sh:0 12px 36px rgba(60,60,140,.18),inset 0 .5px 0 rgba(255,255,255,.8);--glass-pill:rgba(91,91,240,.14);--sh1:0 1px 2px rgba(30,30,80,.05),0 4px 14px rgba(30,30,80,.06);--sh2:0 8px 28px rgba(91,91,240,.28);--grad:linear-gradient(135deg,#6a6af7,#8b5cf6);--r:20px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b12;--card:#16161f;--tx:#f3f3fb;--mu:#9a9ab2;--ac:#8484ff;--ac2:#232345;--bd:#262634;--red:#ff5c7f;--grn:#2bd9a0;--bar:rgba(22,22,31,.8);--glass-bg:rgba(24,24,34,.74);--glass-bd:rgba(255,255,255,.1);--glass-sh:0 14px 36px rgba(0,0,0,.55),inset 0 .5px 0 rgba(255,255,255,.12);--glass-pill:rgba(132,132,255,.2);--sh1:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);--sh2:0 8px 28px rgba(132,132,255,.25)}}
 :root[data-theme="dark"]{--bg:#0b0b12;--card:#16161f;--tx:#f3f3fb;--mu:#9a9ab2;--ac:#8484ff;--ac2:#232345;--bd:#262634;--red:#ff5c7f;--grn:#2bd9a0;--bar:rgba(22,22,31,.8);--glass-bg:rgba(24,24,34,.74);--glass-bd:rgba(255,255,255,.1);--glass-sh:0 14px 36px rgba(0,0,0,.55),inset 0 .5px 0 rgba(255,255,255,.12);--glass-pill:rgba(132,132,255,.2);--sh1:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);--sh2:0 8px 28px rgba(132,132,255,.25)}
-body{font-family:ui-rounded,"SF Pro Rounded","SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;background:var(--bg);letter-spacing:-.005em}
+body{font-family:var(--ff,ui-rounded,"SF Pro Rounded","SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif);background:var(--bg);letter-spacing:-.005em}
 h1{font-weight:800;letter-spacing:-.8px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;width:fit-content;max-width:100%}
 .sub{font-size:14px;color:var(--mu);font-weight:500}
 .sh{font-size:12px;font-weight:700;letter-spacing:.8px;color:var(--mu);margin:24px 16px 8px}
@@ -383,6 +384,7 @@ html.kb #chatov .ch-i{padding-bottom:10px}
 .chat{overscroll-behavior:none}
 
 /* ---- Receipt preview ---- */
+.rcp,.rcp *{font-family:ui-monospace,Menlo,Consolas,monospace}
 .rcp{background:#fff;color:#111;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;padding:22px 18px 18px;margin-top:10px;border-radius:6px;box-shadow:0 6px 24px rgba(20,20,60,.15);
  -webkit-mask:radial-gradient(circle 6px at 6px 100%,#0000 98%,#000) 0 100%/12px 51% repeat-x,linear-gradient(#000 0 0) 0 0/100% 50% no-repeat;mask:radial-gradient(circle 6px at 6px 100%,#0000 98%,#000) 0 100%/12px 51% repeat-x,linear-gradient(#000 0 0) 0 0/100% 50% no-repeat}
 .rcp .rh{text-align:center;font-weight:800;font-size:18px;margin-bottom:4px}
@@ -488,7 +490,46 @@ html.android #scanfab{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 html.android #v.hasscan{padding-bottom:calc(158px + env(safe-area-inset-bottom,0px))}
 .scok{margin:10px 8px 0;color:var(--grn);font-weight:700;font-size:14px}
 .scnew{margin:6px 0 0;padding:12px 14px;border-radius:16px;background:var(--ac2);color:var(--ac);font-weight:600;font-size:14px}
-</style></head><body><div class="w" id="v"></div><div class="tabs" id="nav"></div><div id="ovl"></div><div id="chatov"></div><div id="gameov"></div><div id="fab" onclick="openChat()"></div><button id="scanfab" onclick="scStart()" aria-label="Scan product"></button><div id="perov"></div>
+
+/* ---- splash / loading screen ---- */
+#splash{position:fixed;inset:0;z-index:100001;background:var(--bg,#f2f2f7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .45s ease,transform .45s ease}
+#splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+.spl-w{position:relative;width:132px;height:132px;display:grid;place-items:center}
+.spl-w img{position:relative;z-index:1;width:84px;height:84px;border-radius:22px;object-fit:cover;animation:splPop .7s cubic-bezier(.2,.9,.3,1.2) both}
+.spl-e{position:absolute;left:50%;top:50%;margin:-42px 0 0 -42px;width:84px;height:84px;display:grid;place-items:center;font-size:54px;border-radius:22px;background:var(--card,#fff);animation:splPop .7s cubic-bezier(.2,.9,.3,1.2) both}
+.spl-ring{position:absolute;inset:0;width:100%;height:100%;animation:splSpin 1.1s linear infinite}
+.spl-ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.spl-bg{stroke:var(--bd,rgba(120,120,128,.25))}
+.spl-arc{stroke:var(--ac,#5b5bf0);stroke-dasharray:96 244}
+.spl-t{font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--mu,#8e8e93);animation:splFade 1s ease .3s both}
+@keyframes splSpin{to{transform:rotate(360deg)}}
+@keyframes splPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes splFade{from{opacity:0}to{opacity:1}}
+/* ---- overview glance cards ---- */
+.glw{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;margin-top:10px;scroll-snap-type:x proximity;scrollbar-width:none}
+.glw::-webkit-scrollbar{display:none}
+.gl{flex:none;width:146px;min-height:132px;background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;box-shadow:inset 0 0 0 1px var(--bd);cursor:pointer;scroll-snap-align:start;position:relative;overflow:hidden}
+.gl:active{transform:scale(.97)}
+.gl>small{font-size:12px;color:var(--mu);line-height:1.25}
+.gl>b{font-size:19px;line-height:1.15;word-break:break-word}
+.gl .gt{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--mu)}
+.glr{width:54px;height:54px;transform:rotate(-90deg)}
+.glr circle{fill:none;stroke-width:7;stroke-linecap:round}
+.glb{stroke:var(--bd)}
+.glbars{display:flex;align-items:flex-end;gap:5px;height:48px}
+.glbars i{flex:1;border-radius:5px 5px 2px 2px;background:var(--ac);min-height:3px;transform-origin:bottom;opacity:.85}
+.glbars i.t{opacity:1}
+.gl .gdrop{color:var(--grn);font-size:26px;font-weight:800;line-height:1}
+.gl .gdot{width:10px;height:10px;border-radius:50%;background:var(--ac)}
+.glw.anim .gl{animation:glUp .55s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i)*70ms)}
+.glw.anim .glp{animation:glRing 1.1s cubic-bezier(.3,.7,.2,1) .25s both}
+.glw.anim .glbars i{animation:glBar .7s cubic-bezier(.3,.8,.3,1) both;animation-delay:calc(.25s + var(--j)*60ms)}
+.glw.anim .gdot{animation:glPulse 1.6s ease-in-out infinite}
+@keyframes glUp{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes glRing{from{stroke-dashoffset:var(--full)}}
+@keyframes glBar{from{transform:scaleY(0)}}
+@keyframes glPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.5}}
+</style></head><body><div id="splash"><div class="spl-w"><svg class="spl-ring" viewBox="0 0 120 120"><circle class="spl-bg" cx="60" cy="60" r="54"/><circle class="spl-arc" cx="60" cy="60" r="54"/></svg><span class="spl-e">💸</span><img src="icon.png" alt="" onerror="this.remove()"></div><div class="spl-t">Squad Split</div></div><div class="w" id="v"></div><div class="tabs" id="nav"></div><div id="ovl"></div><div id="chatov"></div><div id="gameov"></div><div id="fab" onclick="openChat()"></div><button id="scanfab" onclick="scStart()" aria-label="Scan product"></button><div id="perov"></div>
 <script>
 const P=["Appal","Uly","Miu","Raya","Aslan","Reesha"],CP=["Appal & Uly","Miu & Raya","Aslan & Reesha"],COL=["#ff9500","#af52de","#30b0c7"],GST=8;
 function sc2(n){const e=document.querySelector(".w");if(e)e.scrollTop=n}
@@ -635,11 +676,59 @@ function markRead(){
  if(chatOpen&&ME!==null&&l>seenSent){seenSent=l;fetch(`${DBU}/seen/${ME}.json`,{method:"PUT",body:JSON.stringify({id:l})}).catch(()=>{})}
  fabUpd();
 }
+
+/* ---- splash ---- */
+const SPL_T0=Date.now();
+function splashHide(){
+ const e=document.getElementById("splash");if(!e||e.dataset.h)return;e.dataset.h=1;
+ setTimeout(()=>{e.classList.add("out");setTimeout(()=>e.remove(),480);glPlay=true;try{if(ready&&ME!==null&&tab=="dash")render()}catch(_){}},Math.max(0,1100-(Date.now()-SPL_T0)));
+}
+setTimeout(splashHide,9000);
+/* ---- overview glance cards ---- */
+let glPlay=true,glDrop=null,glBillId=null;
+function glBill(){const b=S.bills.find(x=>x.id==glBillId);if(!b)return go("hist");go("hist");ob=b.id;render()}
+function glDropGo(){if(!glDrop)return;pq=glDrop.g.n;pxo={};go("prices")}
+function glanceHtml(mc,mk){
+ const anim=glPlay;glPlay=false;const cards=[];
+ /* squad budget ring */
+ {const sp=sSpend(mk),lim=budget(mc),st=budState(sp,lim),R=26,C=+(2*Math.PI*R).toFixed(1),pc=lim>0?Math.min(1,sp/lim):0;
+  cards.push(`<div class="gl" onclick="openPer()"><span class="gt">This month</span><svg class="glr" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${R}" class="glb"/><circle cx="32" cy="32" r="${R}" class="glp" style="stroke:${st?st.bar:"var(--ac)"};stroke-dasharray:${C};--full:${C};stroke-dashoffset:${(C*(1-pc)).toFixed(1)}"/></svg><b>${mh(sp)}</b><small>${lim>0?Math.round(pc*100)+"% of your squad budget":"Squad spend so far"}</small></div>`)}
+ /* last 7 days */
+ {const days=[...Array(7)].map((_,i)=>{const dt=new Date();dt.setDate(dt.getDate()-(6-i));return ldate(dt)}),vals=days.map(dd=>sum(S.bills.filter(b=>b.date==dd).map(b=>cTot(b)[mc]||0))),mx=Math.max(...vals,1),tot=sum(vals);
+  cards.push(`<div class="gl" onclick="go('hist')"><span class="gt">Last 7 days</span><div class="glbars">${vals.map((v,i)=>`<i class="${i==6?"t":""}" style="height:${Math.max(6,Math.round(v/mx*100))}%;--j:${i}"></i>`).join("")}</div><b>${mh(tot)}</b><small>Your share of bills</small></div>`)}
+ /* latest bill */
+ {const lb=S.bills.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(+b.id||0)-(+a.id||0))[0];
+  if(lb){glBillId=lb.id;cards.push(`<div class="gl" onclick="glBill()"><span class="gt">Latest bill</span><b>${esc(lb.title||"Bill")}</b><div><div style="font-weight:700">${mh(sum(cTot(lb)))}</div><small>${esc(dayLabel(lb.date||ldate()))} · ${esc(P[lb.payer]||"")}</small></div></div>`)}}
+ /* next due */
+ {let due=null;try{const day=new Date().getDate();due=per().fixed.filter(f=>fixedOn(f,mk)&&!(f.paid&&f.paid[mk])&&f.day>=day).sort((a,b)=>a.day-b.day)[0]}catch(_){}
+  cards.push(due?`<div class="gl" onclick="openPer()"><span class="gt">Next payment</span><b>${esc(due.name)}</b><div><div style="font-weight:700">${mh(+due.amount||0)}</div><small>${due.day==new Date().getDate()?"Due today":"In "+(due.day-new Date().getDate())+" day"+(due.day-new Date().getDate()==1?"":"s")}</small></div></div>`:`<div class="gl" onclick="openPer()"><span class="gt">Next payment</span><b>Nothing due</b><small>No fixed payments left this month</small></div>`)}
+ /* biggest recent price drop, else items tracked */
+ {glDrop=null;
+  try{itemListData().forEach(g=>{const by={};g.e.forEach(e=>{if(!(e.uh>0))return;const k=nk(e.place);(by[k]=by[k]||[]).push(e)});Object.values(by).forEach(l=>{if(l.length<2)return;l.sort((a,b)=>a.date.localeCompare(b.date)||String(a.key).localeCompare(String(b.key)));const a=l[l.length-2],b=l[l.length-1];if(b.uh<a.uh&&(Date.now()-new Date(b.date+"T00:00:00"))/864e5<=30){const pc=(a.uh-b.uh)/a.uh;if(!glDrop||pc>glDrop.pc)glDrop={g,a,b,pc}}})})}catch(_){}
+  if(glDrop)cards.push(`<div class="gl" onclick="glDropGo()"><span class="gt">Price drop</span><div class="gdrop">▼ ${Math.round(glDrop.pc*100)}%</div><div><div style="font-weight:700;font-size:14px">${esc(glDrop.g.n)}</div><small>${esc(glDrop.b.place)} · now ${mh(glDrop.b.uh)}</small></div></div>`);
+  else{let n=0;try{n=itemListData().length}catch(_){}cards.push(`<div class="gl" onclick="pq='';pxo={};go('prices')"><span class="gt">Price check</span><b>${n}</b><small>item${n==1?"":"s"} tracked · tap to compare shops</small></div>`)}}
+ /* chat */
+ {const m=chatMsgs.filter(x=>!gone(x)).slice(-1)[0],un=unread();
+  if(m)cards.push(`<div class="gl" onclick="openChat()"><span class="gt" style="display:flex;align-items:center;gap:6px">Chat ${un>0?'<i class="gdot"></i>':""}</span><b style="font-size:15px;font-weight:600;max-height:3.5em;overflow:hidden">${esc((m.img?"📷 Photo":(m.text||"")).slice(0,60))}</b><small>${esc(P[m.from]||"")}${un>0?" · "+un+" unread":""}</small></div>`)}
+ return `<div class="glw ${anim?"anim":""}">${cards.map((c,i)=>c.replace('class="gl"',`class="gl" style="--i:${i}"`)).join("")}</div>`;
+}
+/* ---- chat: always land on the newest message ---- */
+let chatStick=true;
+function chatBottom(){const m=document.getElementById("cm");if(m)m.scrollTop=m.scrollHeight}
+function chatLand(){
+ chatStick=true;
+ const m=document.getElementById("cm");if(m)m.addEventListener("scroll",()=>{chatStick=m.scrollHeight-m.scrollTop-m.clientHeight<140},{passive:true});
+ [0,60,200,450,900,1500].forEach(t=>setTimeout(()=>{if(chatOpen&&chatStick)chatBottom()},t));
+}
 function openChat(){
  chatOpen=true;chatov.style.display="block";fabUpd();
- chatov.innerHTML=`<div class="chat"><div class="ch-h"><button class="pill sc-back" onclick="closeChat()" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="sc-t"><b>Squad</b><small id="chon"></small></div></div><div class="sc-here" id="chhere"></div><div class="ch-m" id="cm"></div><div class="cty" id="cty"></div><div id="crp"></div><div class="ch-i"><button class="sc-ib" onclick="document.getElementById('cfile').click()" aria-label="Send a photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><input type="file" id="cfile" accept="image/*" hidden onchange="pickChatImg(this)"><input id="ci" autocomplete="off" placeholder="Send a chat" oninput="onTyping()" enterkeyhint="send" onkeydown="if(event.key==='Enter')sendChat()"><button class="sc-send" onpointerdown="event.preventDefault()" ontouchend="event.preventDefault();sendChat()" onclick="sendChat()" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6l.1 6.5L15 12 3.5 13.9z"/></svg></button></div></div>`;
+ chatov.innerHTML=`<div class="chat"><div class="ch-h"><button class="pill sc-back" onclick="closeChat()" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="sc-t"><b>Squad</b><small id="chon"></small></div></div><div class="sc-here" id="chhere"></div><div class="ch-m" id="cm"></div><div class="cty" id="cty"></div><div id="crp"></div><div class="ch-i"><button class="sc-ib" onclick="document.getElementById('cfile').click()" aria-label="Send a photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button><input type="file" id="cfile" accept="image/*" hidden onchange="pickChatImg(this)"><input id="ci" autocomplete="off" spellcheck="true" autocorrect="on" autocapitalize="sentences" placeholder="Send a chat" onfocus="chatFocus()" oninput="onTyping()" enterkeyhint="send" onkeydown="if(event.key==='Enter')sendChat()"><button class="sc-send" onpointerdown="event.preventDefault()" ontouchend="event.preventDefault();sendChat()" onclick="sendChat()" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6l.1 6.5L15 12 3.5 13.9z"/></svg></button></div></div>`;
 updateChat(true);pullChat();swipeInit();sweep();
- fitChat();{const ci=document.getElementById("ci");if(ci){try{ci.focus({preventScroll:true})}catch(_){}setTimeout(()=>{if(chatOpen&&document.activeElement!==ci)try{ci.focus({preventScroll:true})}catch(_){};fitChat()},120)}}
+ fitChat();setTimeout(fitChat,120);chatLand();try{Promise.resolve(pullChat()).then(()=>setTimeout(()=>{if(chatOpen&&chatStick)chatBottom()},80))}catch(_){}
+}
+function chatFocus(){
+ const run=()=>{if(!chatOpen)return;window.scrollTo(0,0);fitChat();const m=document.getElementById("cm");if(m)m.scrollTop=m.scrollHeight};
+ [0,80,200,350,550].forEach(t=>setTimeout(run,t));
 }
 function fitChat(){
  if(!chatOpen)return;const vv=window.visualViewport,m=document.getElementById("cm");if(!vv)return;
@@ -647,6 +736,7 @@ function fitChat(){
  chatov.style.position="fixed";chatov.style.bottom="auto";chatov.style.top=Math.max(0,Math.round(vv.offsetTop))+"px";chatov.style.height=Math.round(vv.height)+"px";
  if(near&&m)m.scrollTop=m.scrollHeight;
 }
+document.addEventListener("load",e=>{if(chatOpen&&chatStick&&e.target&&e.target.tagName=="IMG")chatBottom()},true);
 function closeChat(){chatOpen=false;chatov.style.height="";chatov.style.top="";chatov.style.bottom="";chatov.style.display="none";chatov.innerHTML="";fabUpd();render()}
 const SNAP_COLS=["#4c8bf5","#a259ff","#ff9f1c","#17c3b2","#ff5da2","#7bd13f"],snapCol=p=>p===ME?"#f23c57":SNAP_COLS[p%SNAP_COLS.length];
 function hereUpd(){
@@ -832,6 +922,7 @@ function dash(){
  <button class="qb" onclick="pq='';pxo={};go('prices')"><span class="ic">${qi('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>')}</span>Prices</button>
  <button class="qb" onclick="go('mon')"><span class="ic">${qi('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5a5 5 0 0 1 4.5 5"/>')}</span>Squad</button>
  <button class="qb" onclick="openPer()"><span class="ic">${qi('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>')}</span>Budget</button></div>`;
+ h+=glanceHtml(mc,mk);
  /* alerts for this couple */
  const al=[];
  if(toMe.length)al.push({c:"var(--ac)",h:`<b>${toMe.length}</b> payment${toMe.length==1?"":"s"} waiting for your confirmation · ${mh(sum(toMe.map(p=>p.amt)))}`});
@@ -941,7 +1032,7 @@ function saveItem(next){
  const p=itTotal();
  if(!(p>0))return showNotice("Enter the bill price.");
  if(!sheet.w.length)return showNotice("Pick who ordered it.");
- const it={n:(sheet.n||"").trim()||"Item",p,q:sheet.q,pm:sheet.pm,m:"eq",w:[...sheet.w].sort((a,b)=>a-b),v:{}};
+ const it={n:UP(sheet.n)||"ITEM",p,q:sheet.q,pm:sheet.pm,m:"eq",w:[...sheet.w].sort((a,b)=>a-b),v:{}};
  if(sheet.k<0)D.items.push(it);else D.items[sheet.k]=it;
  if(next){sheet={t:"item",k:-1,n:"",pm:sheet.pm,pr:"",q:1,w:[]};render();setTimeout(()=>{const e=document.getElementById("isn");if(e)e.focus()},80)}else{sheet=null;render()}
 }
@@ -967,7 +1058,7 @@ function saveItem3(next){
  if(!(total>0))return showNotice("Enter a valid price greater than 0.");
  if(!sheet.w.length)return showNotice("Pick who ordered it.");
  const w=[...sheet.w].sort((a,b)=>a-b),wqs=sheet.wq||{},custom=w.some(i=>+wqs[i]>1);
- const it={n:(sheet.n||"").trim()||"Item",p:total,q:sheet.q,pm:sheet.pm,m:"eq",w,v:{}};
+ const it={n:UP(sheet.n)||"ITEM",p:total,q:sheet.q,pm:sheet.pm,m:"eq",w,v:{}};
  if(custom)it.wq=Object.fromEntries(w.map(i=>[i,Math.max(1,+wqs[i]||1)]));
  if(sheet.k<0)D.items.push(it);else D.items[sheet.k]=it;
  if(next){sheet={t:"item",v3:true,k:-1,n:"",pm:sheet.pm,pr:"",q:1,w:[],wq:{}};render();setTimeout(()=>{const e=document.getElementById("isn");if(e)e.focus()},80)}else{sheet=null;render()}
@@ -1282,7 +1373,7 @@ function scanPick(i){
 }
 function scanSave(){
  if(!scn||!scn.code)return;
- const n=(document.getElementById("snm").value||"").trim(),c=(document.getElementById("scn2").value||"").trim();
+ const n=UP(document.getElementById("snm").value),c=UP(document.getElementById("scn2").value);
  if(!n){const h=document.getElementById("sch");if(h)h.textContent="Please type an item name.";return}
  const k=nh(nk(n)),rec=Object.assign({},iNm()[k]||{},{n,b:scn.code});if(c)rec.c=c;
  iNm()[k]=rec;wr("PUT","itemnames/"+k,rec);save();
@@ -1388,7 +1479,7 @@ async function scAttach(i){
  sheet.known=true;sheet.n=g.n;sheet.pr="";sheet.saved="Barcode attached to "+g.n;scDefaults();render();
 }
 function scAddPrice(n,pl,v,uom){
- const key="m"+cpOf(ME)+"_"+Date.now(),rec={key,date:today(),place:pl,items:[{n,uom:uom||"NOS",u:+(v/(1+GST/100)).toFixed(4),uh:+v.toFixed(4),q:1}]};
+ n=UP(n);const key="m"+cpOf(ME)+"_"+Date.now(),rec={key,date:today(),place:pl,items:[{n,uom:uom||"NOS",u:+(v/(1+GST/100)).toFixed(4),uh:+v.toFixed(4),q:1}]};
  S.prices=(S.prices||[]).concat(rec);ppLast=pl;save();wr("PUT","prices/"+key,rec);
  return rec;
 }
@@ -1401,7 +1492,7 @@ function scSave(){
  render();setTimeout(()=>shopAlerts(rec),400);
 }
 function scRegister(){
- const n=(sheet.n||"").trim(),c=(sheet.c||"").trim(),pl=(sheet.place||"").trim(),v=+sheet.pr,hasP=pl||String(sheet.pr).trim()!=="";
+ const n=UP(sheet.n),c=UP(sheet.c),pl=(sheet.place||"").trim(),v=+sheet.pr,hasP=pl||String(sheet.pr).trim()!=="";
  if(!n)return showNotice("Enter the item name.");
  if(hasP){if(!pl)return showNotice("Enter the supplier name, or clear the price.");if(!(v>0))return showNotice("Enter the price including GST, or clear the supplier.")}
  const k=nh(nk(n)),r0=iNm()[k]||{};
@@ -1761,7 +1852,7 @@ function pItemTot(){const a=document.getElementById("pitd"),b=document.getElemen
 function pSaveItem(next){
  const p=pItTotal();if(!(p>0))return showNotice("Enter the bill price.");if(!pset.it.w.length)return showNotice("Pick who ordered it.");
  const mc=cpOf(ME),p0=2*mc,p1=2*mc+1;
- const it={n:(pset.it.n||"").trim()||"Item",p,q:pset.it.q,pm:pset.it.pm,w:[...pset.it.w].sort((a,b)=>a-b)};
+ const it={n:UP(pset.it.n)||"ITEM",p,q:pset.it.q,pm:pset.it.pm,w:[...pset.it.w].sort((a,b)=>a-b)};
  if(pset.it.k<0)pset.items.push(it);else pset.items[pset.it.k]=it;
  if(next){pset.it={k:-1,n:"",pm:pset.it.pm,pr:"",q:1,w:[p0,p1]};perRender();setTimeout(()=>{const e=document.getElementById("pisn");if(e)e.focus()},80)}else{pset.it=null;perRender()}
 }
@@ -1879,7 +1970,7 @@ function shItemSheet(k){
 const shItDer=()=>{const s=pset.it;if(!(+s.pr>0))return "Enter the price to see the unit price with and without GST.";const c=shIt(s,pset.gstPct);return `Unit price per ${esc(c.uom)}: <b>${f(c.u)}</b> ex GST · <b>${f(c.uh)}</b> incl. GST<br>GST on this item: <b>${f(c.gs)}</b> · Line total incl. GST: <b>${mh(c.p)}</b>`};
 function shItTot(){const a=document.getElementById("pitd");if(a)a.innerHTML=shItDer()}
 function shSaveItem(next){
- const s=pset.it,n=(s.n||"").trim();
+ const s=pset.it,n=UP(s.n);
  if(!n)return showNotice("Enter the item name.");
  if(!(+s.pr>0))return showNotice("Enter the price.");
  if(!(+s.q>0))return showNotice("Enter the quantity.");
@@ -1941,6 +2032,30 @@ function priceData(){
 }
 
 /* ---- Item list: manage every item entered in bills, with common names ---- */
+
+/* ---- item & product names are always CAPITAL letters ---- */
+const UP=x=>String(x==null?"":x).trim().toUpperCase();
+const CAPS_IDS=["isn","pisn","scn","snm","scc2","scn2"],isCaps=e=>e&&e.tagName=="INPUT"&&(CAPS_IDS.includes(e.id)||/^(nm|cn)_/.test(e.id||""));
+document.addEventListener("input",e=>{
+ const t=e.target;if(!isCaps(t))return;
+ const v=t.value,u=v.toUpperCase();if(v===u)return;
+ const a=t.selectionStart,b=t.selectionEnd;t.value=u;try{t.setSelectionRange(a,b)}catch(_){}
+ t.dispatchEvent(new Event("input",{bubbles:true}));
+},true);
+document.addEventListener("focusin",e=>{const t=e.target;if(isCaps(t)){t.setAttribute("autocapitalize","characters");t.style.textTransform="uppercase"}});
+async function ilCapsAll(){
+ const need=n=>n!=null&&n!==""&&n!==String(n).toUpperCase();
+ let cnt=0;
+ (S.prices||[]).forEach(r=>arr(r.items).forEach(it=>{if(need(it.n))cnt++}));
+ (S.bills||[]).forEach(b=>arr(b.items).forEach(it=>{if(need(it.n))cnt++}));
+ Object.values(iNm()).forEach(r=>{if(r&&(need(r.n)||need(r.c)))cnt++});
+ if(!cnt)return showNotice("All item names are already in capital letters.");
+ if(!(await showConfirm("Change item names and common names to CAPITAL letters everywhere: the Item list, all bills (including other people’s) and shop prices.\n\n"+cnt+" name"+(cnt==1?"":"s")+" will change.","Capitalise all items","Change all")))return;
+ (S.prices||[]).forEach(r=>{let t=false;arr(r.items).forEach(it=>{if(need(it.n)){it.n=it.n.toUpperCase();t=true}});if(t&&r.key)wr("PUT","prices/"+r.key,r)});
+ (S.bills||[]).forEach(b=>{let t=false;arr(b.items).forEach(it=>{if(need(it.n)){it.n=it.n.toUpperCase();t=true}});if(t)rw("bills",b.id,b)});
+ Object.keys(iNm()).forEach(k=>{const r=iNm()[k];if(!r||!(need(r.n)||need(r.c)))return;const rr=Object.assign({},r);if(rr.n)rr.n=rr.n.toUpperCase();if(rr.c)rr.c=rr.c.toUpperCase();iNm()[k]=rr;wr("PUT","itemnames/"+k,rr)});
+ save();ilRes();
+}
 let ilq="",ilo=null;
 function itemListData(){
  const m={};
@@ -1972,7 +2087,7 @@ function ilPut(k,rec){const g=itemListData().find(x=>x.k==k);rec.n=g?g.n:rec.n;i
 async function ilSave(k){
  const g=itemListData().find(x=>x.k==k);if(!g)return;
  const nmE=document.getElementById("nm_"+k),cE=document.getElementById("cn_"+k),bE=document.getElementById("bc_"+k);
- const nn=nmE?nmE.value.trim().replace(/\s+/g," "):g.n,c=cE?cE.value.trim():(g.rec.c||""),bv=bE?bE.value.trim():(g.rec.b||"");
+ const nn=UP(nmE?nmE.value:g.n).replace(/\s+/g," "),c=UP(cE?cE.value:(g.rec.c||"")),bv=bE?bE.value.trim():(g.rec.b||"");
  if(!nn)return showNotice("The item name can’t be empty.");
  const nkNew=nh(nk(nn)),renamed=nn!==g.n;
  if(nkNew!=k&&itemListData().some(x=>x.k==nkNew))return showNotice("An item called “"+nn+"” already exists. Choose a different name.");
@@ -2013,7 +2128,7 @@ async function ilHide(k,v){
 }
 function itemsPage(){
  return headB(` style="margin-top:6px" onclick="go('menu')"`,"‹ Menu","Item list","Every item from your bills · tap one to edit it")
- +`<div class="l"><div class="li"><span>Search</span><input id="ilq" type="search" autocomplete="off" placeholder="Item, common name or shop" value="${esc(ilq)}" oninput="ilq=this.value;ilRes()"><button class="pill" onclick="ilScanTop()">Scan</button></div></div><div id="ilres">${itemListHtml()}</div>`;
+ +`<div class="l"><div class="li"><span>Search</span><input id="ilq" type="search" autocomplete="off" placeholder="Item, common name or shop" value="${esc(ilq)}" oninput="ilq=this.value;ilRes()"><button class="pill" onclick="ilScanTop()">Scan</button></div></div><div id="ilres">${itemListHtml()}</div><div style="margin-top:14px"><button class="btn sec" onclick="ilCapsAll()">Make all existing names CAPITALS</button></div>`;
 }
 function pxTgl(g,p){const k=g+"-"+p;pxo[k]=!pxo[k];priceRes()}
 function priceResHtml(){
@@ -2219,6 +2334,24 @@ function applyZoom(z){
  document.documentElement.style.setProperty("--zm",appZoom);
 }
 function setZoom(z){applyZoom(z);render()}
+
+/* ---- app font, saved per device (Receipt = the font used on the bill preview) ---- */
+const FONTS=[
+ ["def","App default","ui-rounded,\"SF Pro Rounded\",\"SF Pro Display\",-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,\"Helvetica Neue\",sans-serif"],
+ ["rcp","Receipt (same as bill preview)","ui-monospace,Menlo,Consolas,monospace"],
+ ["type","Typewriter","\"Courier New\",Courier,monospace"],
+ ["serif","Serif","Georgia,\"Times New Roman\",serif"],
+ ["classic","Classic","Helvetica,Arial,sans-serif"],
+ ["clean","Clean","Verdana,Tahoma,sans-serif"]
+];
+let appFont="def";try{appFont=localStorage.getItem("squadfont")||"def"}catch(e){}
+function applyFont(){
+ const f=FONTS.find(x=>x[0]==appFont)||FONTS[0];
+ if(f[0]=="def")document.documentElement.style.removeProperty("--ff");else document.documentElement.style.setProperty("--ff",f[2]);
+}
+function setFont(k){appFont=k;try{localStorage.setItem("squadfont",k)}catch(e){}applyFont();render()}
+applyFont();
+
 /* ---- app themes: appearance mode + accent colour, saved per device ---- */
 const ACCENTS=[["indigo","Indigo","#5b5bf0","#8484ff","#6a6af7","#8b5cf6"],["ocean","Ocean","#0a84ff","#4da3ff","#0a84ff","#14b8d4"],["rose","Rose","#e11d74","#ff5c9d","#f0436a","#d946ef"],["sunset","Sunset","#f97316","#ff9a4d","#f97316","#f0436a"],["emerald","Emerald","#0f9d74","#2bd9a0","#12b886","#0ea5e9"],["graphite","Graphite","#475569","#9db0c8","#475569","#1e293b"]];
 let themeMode="auto",themeAcc="indigo";try{themeMode=localStorage.getItem("squadmode")||"auto";themeAcc=localStorage.getItem("squadaccent")||"indigo"}catch(e){}
@@ -2264,6 +2397,7 @@ function appSettingsPage(){
   <div class="li col"><div class="mu" style="margin-bottom:6px">Mode</div>${seg([["auto","Auto"],["light","Light"],["dark","Dark"]],themeMode,"((v)=>setThemeMode(v))")}</div>
   <div class="li col"><div class="mu" style="margin-bottom:2px">Accent colour</div><div class="swg">${ACCENTS.map(a=>`<button class="swb ${themeAcc==a[0]?"on":""}" onclick="setThemeAccent('${a[0]}')"><i style="background:linear-gradient(135deg,${a[4]},${a[5]})"></i><span>${a[1]}</span></button>`).join("")}</div></div>
  </div><div class="mu" style="margin:6px 12px">Auto follows your phone's light or dark setting. Saved on this device.</div>
+ <div class="sh">Font</div><div class="l">${FONTS.map(f=>`<div class="li" onclick="setFont('${f[0]}')" style="cursor:pointer"><span style="font-family:${f[2].replace(/"/g,"&quot;")}"><b>${f[1]}</b><br><small>COCA COLA 330ML · MVR 125.50</small></span><span style="color:var(--ac);font-weight:700">${appFont==f[0]?"✓":""}</span></div>`).join("")}</div><div class="mu" style="margin:6px 12px">Changes the font across the whole app on this device. Receipt uses the same typeface as the bill preview.</div>
  <div class="sh">Display &amp; Zoom</div><div class="l">
   <div class="li"><span>App zoom</span><span class="step"><button class="pill" onclick="setZoom(appZoom-0.05)">−</button><b>${pct}%</b><button class="pill" onclick="setZoom(appZoom+0.05)">+</button></span></div>
   <div class="li col"><div class="mu" style="margin-bottom:6px">Screen scale presets</div>${seg([["0.85","Compact"],["0.92","Small"],["1","Default"],["1.08","Large"],["1.15","XL"]],String(appZoom),"((v)=>setZoom(+v))")}</div>
@@ -2368,6 +2502,7 @@ function pickChatImg(inp){
  img.onerror=()=>showNotice("Could not read that image.");img.src=url;
 }
 function render(){
+ if(ready)splashHide();
  const y=(document.querySelector(".w")||{}).scrollTop||0;
  if(!ready){v.innerHTML=head("Squad Split","Loading…");nav.innerHTML="";ovl.innerHTML="";return}
  if(ME===null||lg&&lg.mode&&lg.mode.startsWith("chg")){v.innerHTML=loginScreen();nav.innerHTML="";ovl.innerHTML="";fabUpd();return}
@@ -2387,7 +2522,7 @@ const editSnap=()=>JSON.stringify([D.title,D.trip,D.date,D.payer,D.items,D.scAmt
 const billDirty=()=>{if(tab!="new"||!D)return false;if(D.editId)return editSnap()!==dSnapE;return !!(D.items.length||(D.title||"").trim()||+D.scAmt||+D.gstAmt||+D.other||+D.recTotal||+D.itemTotal)};
 const confirmLeaveBill=()=>showConfirm("You have unsaved changes on this bill. Discard them, or continue editing?","Discard changes?","Discard",true);
 window.addEventListener("beforeunload",e=>{if(billDirty()){e.preventDefault();e.returnValue=""}});
-function go(k){if(k!="new"&&billDirty()){confirmLeaveBill().then(ok=>{if(ok){D=blank();dSnapE="";go(k)}});return}if(k!==tab)prevTab=tab;tab=k;ob=null;if(k=="new")nbPick=true;if(k=="dash")heroPlay=true;if(k=="game")openGame();else if(gameOpen)closeGame();render();sc2(0);v.classList.remove("tabin");void v.offsetWidth;v.classList.add("tabin")}
+function go(k){if(k!="new"&&billDirty()){confirmLeaveBill().then(ok=>{if(ok){D=blank();dSnapE="";go(k)}});return}if(k!==tab)prevTab=tab;tab=k;ob=null;if(k=="new")nbPick=true;if(k=="dash"){heroPlay=true;glPlay=true}if(k=="game")openGame();else if(gameOpen)closeGame();render();sc2(0);v.classList.remove("tabin");void v.offsetWidth;v.classList.add("tabin")}
 ["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault()));
 document.addEventListener("touchmove",ev=>{if(ev.touches.length>1)ev.preventDefault()},{passive:false});
 let kbWas=false;
