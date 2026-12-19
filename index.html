@@ -531,6 +531,34 @@ html.android #v.hasscan{padding-bottom:calc(158px + env(safe-area-inset-bottom,0
 @keyframes glRing{from{stroke-dashoffset:var(--full)}}
 @keyframes glBar{from{transform:scaleY(0)}}
 @keyframes glPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.5}}
+/* ---- extra motion: transform/opacity only, runs once per navigation, off when Reduce Motion is on ---- */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes fpIn{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes dfade{from{opacity:0}to{opacity:1}}
+@keyframes navpop{0%{transform:scale(.7)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes fabIn{from{opacity:0;transform:translateX(-50%) translateY(22px) scale(.8)}to{opacity:1;transform:translateX(-50%)}}
+#v.stg .l>.li:nth-child(-n+10),#v.stg .alerts>:nth-child(-n+10),#v.stg .qrow>:nth-child(-n+10),#v.stg .okpill,#v.stg .sh{animation:rise .45s cubic-bezier(.2,.8,.3,1) both}
+#v.stg .pb i{transform-origin:left;animation:grow .9s cubic-bezier(.3,.8,.3,1) .2s both}
+#v.stg .l>.li:nth-child(1),#v.stg .alerts>:nth-child(1),#v.stg .qrow>:nth-child(1){animation-delay:0ms}
+#v.stg .l>.li:nth-child(2),#v.stg .alerts>:nth-child(2),#v.stg .qrow>:nth-child(2){animation-delay:45ms}
+#v.stg .l>.li:nth-child(3),#v.stg .alerts>:nth-child(3),#v.stg .qrow>:nth-child(3){animation-delay:90ms}
+#v.stg .l>.li:nth-child(4),#v.stg .alerts>:nth-child(4),#v.stg .qrow>:nth-child(4){animation-delay:135ms}
+#v.stg .l>.li:nth-child(5),#v.stg .alerts>:nth-child(5),#v.stg .qrow>:nth-child(5){animation-delay:180ms}
+#v.stg .l>.li:nth-child(6),#v.stg .alerts>:nth-child(6),#v.stg .qrow>:nth-child(6){animation-delay:225ms}
+#v.stg .l>.li:nth-child(7),#v.stg .alerts>:nth-child(7),#v.stg .qrow>:nth-child(7){animation-delay:270ms}
+#v.stg .l>.li:nth-child(8),#v.stg .alerts>:nth-child(8),#v.stg .qrow>:nth-child(8){animation-delay:315ms}
+#v.stg .l>.li:nth-child(9),#v.stg .alerts>:nth-child(9),#v.stg .qrow>:nth-child(9){animation-delay:360ms}
+#v.stg .l>.li:nth-child(10),#v.stg .alerts>:nth-child(10),#v.stg .qrow>:nth-child(10){animation-delay:405ms}
+#ovl.so .fp{animation:fpIn .36s cubic-bezier(.2,.8,.3,1)}
+#dlgov{animation:dfade .2s ease}
+#nav.navgo button.on span{animation:navpop .38s cubic-bezier(.3,1.4,.5,1)}
+#scanfab{animation:fabIn .5s cubic-bezier(.2,.9,.3,1.25)}
+.btn,.pill,.qb,.sc-send,.swb{transition:transform .14s ease,filter .14s ease}
+.btn:active,.pill:active,.qb:active,.swb:active{transform:scale(.96)}
+.btn:active{filter:brightness(.94)}
+.li[onclick]{transition:background-color .18s ease}
+.li[onclick]:active{background:var(--ac2)}
 </style></head><body><div id="splash"><div class="spl-w"><svg class="spl-ring" viewBox="0 0 120 120"><circle class="spl-bg" cx="60" cy="60" r="54"/><circle class="spl-arc" cx="60" cy="60" r="54"/></svg><span class="spl-e">💸</span><img src="icon.png" alt="" onerror="this.remove()"></div><div class="spl-t">Squad Split</div></div><div class="w" id="v"></div><div class="tabs" id="nav"></div><div id="ovl"></div><div id="chatov"></div><div id="gameov"></div><div id="fab" onclick="openChat()"></div><button id="scanfab" onclick="scStart()" aria-label="Scan product"></button><div id="perov"></div>
 <script>
 const P=["Appal","Uly","Miu","Raya","Aslan","Reesha"],CP=["Appal & Uly","Miu & Raya","Aslan & Reesha"],COL=["#ff9500","#af52de","#30b0c7"],GST=8;
@@ -679,11 +707,15 @@ function markRead(){
  fabUpd();
 }
 
+function motionGo(){
+ v.classList.add("stg");clearTimeout(window._stg);window._stg=setTimeout(()=>v.classList.remove("stg"),900);
+ nav.classList.add("navgo");clearTimeout(window._ng);window._ng=setTimeout(()=>nav.classList.remove("navgo"),500);
+}
 /* ---- splash ---- */
 const SPL_T0=Date.now();
 function splashHide(){
  const e=document.getElementById("splash");if(!e||e.dataset.h)return;e.dataset.h=1;
- setTimeout(()=>{e.classList.add("out");setTimeout(()=>e.remove(),480);glPlay=true;try{if(ready&&ME!==null&&tab=="dash")render()}catch(_){}},Math.max(0,1100-(Date.now()-SPL_T0)));
+ setTimeout(()=>{e.classList.add("out");setTimeout(()=>e.remove(),480);glPlay=true;try{if(ready&&ME!==null&&tab=="dash"){render();motionGo()}}catch(_){}},Math.max(0,1100-(Date.now()-SPL_T0)));
 }
 setTimeout(splashHide,9000);
 /* ---- overview glance cards ---- */
@@ -2515,7 +2547,9 @@ function render(){
  {const noNav=(tab=="new"&&!nbPick&&!D.editId)||tab=="prices";nav.style.display=noNav?"none":"";v.classList.toggle("nonav",noNav)}
  v.innerHTML=tab=="dash"?dash():tab=="new"?newBill():tab=="mon"?monthly():tab=="menu"?menuPage():tab=="account"?account():tab=="settings"?appSettingsPage():tab=="prices"?pricePage():tab=="items"?itemsPage():tab=="game"?"":hist();
  const fs=(document.querySelector(".fp .w")||{}).scrollTop||0;
+ const hadSheet=!!ovl.firstElementChild;
  ovl.innerHTML=sheetHtml();
+ if(!hadSheet&&ovl.firstElementChild){ovl.classList.add("so");clearTimeout(window._so);window._so=setTimeout(()=>ovl.classList.remove("so"),450)}
  const nf=document.querySelector(".fp .w");if(nf)nf.scrollTop=fs;
  fabUpd();
  if(sheet&&sheet.t=="item")itSug();
@@ -2527,7 +2561,7 @@ const editSnap=()=>JSON.stringify([D.title,D.trip,D.date,D.payer,D.items,D.scAmt
 const billDirty=()=>{if(tab!="new"||!D)return false;if(D.editId)return editSnap()!==dSnapE;return !!(D.items.length||(D.title||"").trim()||+D.scAmt||+D.gstAmt||+D.other||+D.recTotal||+D.itemTotal)};
 const confirmLeaveBill=()=>showConfirm("You have unsaved changes on this bill. Discard them, or continue editing?","Discard changes?","Discard",true);
 window.addEventListener("beforeunload",e=>{if(billDirty()){e.preventDefault();e.returnValue=""}});
-function go(k){if(k!="new"&&billDirty()){confirmLeaveBill().then(ok=>{if(ok){D=blank();dSnapE="";go(k)}});return}if(k!==tab)prevTab=tab;tab=k;ob=null;if(k=="new")nbPick=true;if(k=="dash"){heroPlay=true;glPlay=true}if(k=="game")openGame();else if(gameOpen)closeGame();render();sc2(0);v.classList.remove("tabin");void v.offsetWidth;v.classList.add("tabin")}
+function go(k){if(k!="new"&&billDirty()){confirmLeaveBill().then(ok=>{if(ok){D=blank();dSnapE="";go(k)}});return}if(k!==tab)prevTab=tab;tab=k;ob=null;if(k=="new")nbPick=true;if(k=="dash"){heroPlay=true;glPlay=true}if(k=="game")openGame();else if(gameOpen)closeGame();render();sc2(0);v.classList.remove("tabin");void v.offsetWidth;v.classList.add("tabin");motionGo()}
 ["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault()));
 document.addEventListener("touchmove",ev=>{if(ev.touches.length>1)ev.preventDefault()},{passive:false});
 let kbWas=false;
