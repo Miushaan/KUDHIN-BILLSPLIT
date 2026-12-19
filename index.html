@@ -483,10 +483,10 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---- Overview: Scan product button + scan sheet ---- */
-#scanfab{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9;align-items:center;gap:9px;background:var(--ac);color:#fff;border:0;border-radius:99px;padding:13px 24px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.28);white-space:nowrap}
+#scanfab{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px)*.3);z-index:9;align-items:center;gap:9px;background:var(--ac);color:#fff;border:0;border-radius:99px;padding:13px 24px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.28);white-space:nowrap}
 html.android #scanfab{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 #scanfab:active{transform:translateX(-50%) scale(.97)}
-#v.hasscan{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+#v.hasscan{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px)*.3)}
 html.android #v.hasscan{padding-bottom:calc(158px + env(safe-area-inset-bottom,0px))}
 .scok{margin:10px 8px 0;color:var(--grn);font-weight:700;font-size:14px}
 .scnew{margin:6px 0 0;padding:12px 14px;border-radius:16px;background:var(--ac2);color:var(--ac);font-weight:600;font-size:14px}
@@ -505,6 +505,8 @@ html.android #v.hasscan{padding-bottom:calc(158px + env(safe-area-inset-bottom,0
 @keyframes splSpin{to{transform:rotate(360deg)}}
 @keyframes splPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 @keyframes splFade{from{opacity:0}to{opacity:1}}
+*{-webkit-tap-highlight-color:transparent}
+@media (max-width:380px){.gl{width:132px;min-height:122px;padding:12px}.gl>b{font-size:17px}#scanfab{padding:11px 20px;font-size:15px}}
 /* ---- overview glance cards ---- */
 .glw{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;margin-top:10px;scroll-snap-type:x proximity;scrollbar-width:none}
 .glw::-webkit-scrollbar{display:none}
@@ -2327,11 +2329,14 @@ function exportCsv(){
 }
 function startChg(){lg={i:ME,mode:"chg0",pin:"",first:"",err:""};render()}
 async function refreshNow(){await pull(true);render()}
-let appZoom=1;try{appZoom=+localStorage.getItem("squadzoom")||1}catch(e){}
+let appZoom=0.92;
+try{if(localStorage.getItem("squadzoomv2")){appZoom=+localStorage.getItem("squadzoom")||0.92}else{localStorage.setItem("squadzoomv2","1");localStorage.setItem("squadzoom","0.92")}}catch(e){}
+/* smaller iPhones get a touch more room so nothing feels cramped or oversized */
+const devScale=()=>{const w=Math.min(screen.width||innerWidth,screen.height||innerWidth);return w<=320?0.9:w<=375?0.96:1};
 function applyZoom(z){
  appZoom=Math.min(1.2,Math.max(0.8,Math.round(z*100)/100));
  try{localStorage.setItem("squadzoom",appZoom)}catch(e){}
- document.documentElement.style.setProperty("--zm",appZoom);
+ document.documentElement.style.setProperty("--zm",+(appZoom*devScale()).toFixed(3));
 }
 function setZoom(z){applyZoom(z);render()}
 
@@ -2400,7 +2405,7 @@ function appSettingsPage(){
  <div class="sh">Font</div><div class="l">${FONTS.map(f=>`<div class="li" onclick="setFont('${f[0]}')" style="cursor:pointer"><span style="font-family:${f[2].replace(/"/g,"&quot;")}"><b>${f[1]}</b><br><small>COCA COLA 330ML · MVR 125.50</small></span><span style="color:var(--ac);font-weight:700">${appFont==f[0]?"✓":""}</span></div>`).join("")}</div><div class="mu" style="margin:6px 12px">Changes the font across the whole app on this device. Receipt uses the same typeface as the bill preview.</div>
  <div class="sh">Display &amp; Zoom</div><div class="l">
   <div class="li"><span>App zoom</span><span class="step"><button class="pill" onclick="setZoom(appZoom-0.05)">−</button><b>${pct}%</b><button class="pill" onclick="setZoom(appZoom+0.05)">+</button></span></div>
-  <div class="li col"><div class="mu" style="margin-bottom:6px">Screen scale presets</div>${seg([["0.85","Compact"],["0.92","Small"],["1","Default"],["1.08","Large"],["1.15","XL"]],String(appZoom),"((v)=>setZoom(+v))")}</div>
+  <div class="li col"><div class="mu" style="margin-bottom:6px">Screen scale presets</div>${seg([["0.85","Compact"],["0.92","Default"],["1","Large"],["1.08","XL"],["1.15","XXL"]],String(appZoom),"((v)=>setZoom(+v))")}</div>
  </div><div class="mu" style="margin:6px 12px">Adjusts the overall text and interface size on this device.</div>
  <div class="sh">Alerts</div><div class="l"><div class="li" onclick="${notifOn()?"disableNotif()":"enableNotif()"}" style="cursor:pointer"><span>New message alerts</span><span class="mu">${notifOn()?"On · tap to turn off":"Turn on ›"}</span></div></div><div class="mu" style="margin:6px 12px">${isIOS&&!standalone()?"To get alerts on iPhone, add this app to your Home Screen and open it from there.":"Get alerts for chat messages, new bills, payments and reminders."}</div>
  <div class="sh">Tools</div><div class="l"><div class="li" onclick="refreshNow()" style="cursor:pointer"><span>Refresh now</span><span class="mu">›</span></div><div class="li" onclick="startChg()" style="cursor:pointer"><span>Change PIN</span><span class="mu">›</span></div><div class="li" onclick="exportCsv()" style="cursor:pointer"><span>Export all bills (CSV)</span><span class="mu">›</span></div></div>
