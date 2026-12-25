@@ -673,9 +673,10 @@ const CHQ="orderBy=%22%24key%22&limitToLast=80";
 async function fget(path,q){const r=await fetch(`${DBU}/${path}.json${q?"?"+q:""}`,{cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()}
 async function pull(force){
  if(inflight>0&&!force)return;
+ const sv=slVer;
  try{
-  const[b,c,m,pr,cht,bg,nt,gm,sn,pe,rv,rc,pz,inm,shp]=await Promise.all([fget("bills"),fget("cpays"),fget("members"),fget("presence"),fget("chat",CHQ),ME===null?null:fget("budgets/"+cpOf(ME)),fget("nights"),fget("games"),fget("seen"),ME===null?null:fget("personal/"+cpOf(ME)),fget("rsvp"),fget("react"),fget("prices").catch(()=>undefined),fget("itemnames").catch(()=>undefined),ME===null?null:fget("shopping/"+cpOf(ME)).catch(()=>undefined)]);
-  const sl=shp===undefined||ME===null?S.shop:{c:cpOf(ME),d:shp||{}},slCh=JSON.stringify(sl||null)!==JSON.stringify(S.shop||null);
+  const[b,c,m,pr,cht,bg,nt,gm,sn,pe,rv,rc,pz,inm,shp]=await Promise.all([fget("bills"),fget("cpays"),fget("members"),fget("presence"),fget("chat",CHQ),ME===null?null:fget("budgets/"+cpOf(ME)),fget("nights"),fget("games"),fget("seen"),ME===null?null:fget("personal/"+cpOf(ME)),fget("rsvp"),fget("react"),fget("prices").catch(()=>undefined),fget("itemnames").catch(()=>undefined),ME===null?null:fget("shopping/"+cpOf(ME)).then(d=>{slErr="";return d}).catch(e=>{slErr=e.message;return undefined})]);
+  const sl=shp===undefined||ME===null||sv!==slVer||inflight>0?S.shop:{c:cpOf(ME),d:shp||{}},slCh=slErr!==slShown||JSON.stringify(sl||null)!==JSON.stringify(S.shop||null);slShown=slErr;
   const nb=Object.values(b||{}).map(normB).sort((x,y)=>y.id-x.id),nc=Object.values(c||{}).map(normP).sort((x,y)=>x.id-y.id);
   const nn=Object.values(nt||{}).filter(Boolean).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||a.id-b.id);
   const pn=normPer(pe);
@@ -865,9 +866,9 @@ async function sendChat(){
  pendingMsgs=pendingMsgs.filter(p=>p.id!==id);if(e)e.focus();
 }
 const ago=t=>{if(!t)return"Not seen yet";const m=Math.floor((snow()-t)/60000);return m<1?"Just now":m<60?m+" min ago":m<1440?Math.floor(m/60)+" h ago":new Date(t-off).toLocaleDateString([],{day:"numeric",month:"short"})};
-function uiRefresh(){if(tab=="shop"&&document.activeElement&&document.activeElement.classList.contains("slin"))return;if((tab=="prices"||tab=="items")&&document.activeElement&&(document.activeElement.id=="pq"||document.activeElement.id=="ilq"||/^cn_/.test(document.activeElement.id)))return;if(gameOpen&&!gs&&!gnset)gameRender();if(perOpen&&!pset)perRender();if(tab=="new"&&ME!==null)return;if(sheet)return;render()}
+function uiRefresh(){if(tab=="shop"&&!sheet)return slRefresh();if((tab=="prices"||tab=="items")&&document.activeElement&&(document.activeElement.id=="pq"||document.activeElement.id=="ilq"||/^cn_/.test(document.activeElement.id)))return;if(gameOpen&&!gs&&!gnset)gameRender();if(perOpen&&!pset)perRender();if(tab=="new"&&ME!==null)return;if(sheet)return;render()}
 function wr(method,path,body){
- inflight++;
+ inflight++;if(path.startsWith("shopping/"))slVer++;
  return fetch(`${DBU}/${path}.json`,{method,body:body===undefined?undefined:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error(r.status)}).catch(()=>showNotice("Could not save to the server. Check your connection and try again.")).finally(()=>{inflight--;pull(true)});
 }
 const rw=(c,id,d)=>wr("PUT",`${c}/${id}`,d);
@@ -2435,7 +2436,14 @@ const slNew=()=>slOpenLists().filter(l=>{const x=slItems(l);return !x.length||x.
 const slPath=id=>`shopping/${cpOf(ME)}/${id}`;
 function slDone(){save();render()}
 function slCreate(){const n=(slDraft.new||"").trim();if(!n)return showNotice("Type a name for the list.");const id=slId("l"),l={id,name:n,by:ME};if(!S.shop||S.shop.c!=cpOf(ME))S.shop={c:cpOf(ME),d:{}};S.shop.d[id]=l;slDraft.new="";slOpen=id;wr("PUT",slPath(id),l);slDone()}
-let slS=[],slX={};
+let slS=[],slX={},slVer=0,slErr="",slSeen="",slShown="",slStale=false;
+function slRefresh(){const a=document.activeElement,typing=a&&a.classList.contains("slin"),sig=JSON.stringify([S.shop,slErr]);
+ if(!typing){slSeen=sig;render();return}
+ if(sig===slSeen)return;
+ if(a.classList.contains("slp")){slStale=true;return}
+ const box=()=>[...document.querySelectorAll("input.slin:not(.slp)")],i=box().indexOf(a),p=a.type=="text"?a.selectionStart:null;
+ slSeen=sig;render();const e=box()[i];if(e){e.focus();if(p!==null)e.setSelectionRange(p,p);if(e.id=="slin"&&slOpen)slSug(slOpen)}}
+document.addEventListener("focusout",e=>{if(slStale&&e.target.classList.contains("slp"))setTimeout(()=>{slStale=false;if(tab=="shop")slRefresh()},250)});
 function slKnown(){const seen={},o=[];[...pastShopItems(),...pastItems().map(x=>({n:x.n,uh:x.unitIncl,uom:"NOS"}))].forEach(x=>{const k=x.n.toLowerCase();if(!seen[k]){seen[k]=1;o.push(x)}});return o}
 function slSug(id){const q=(slDraft[id]||"").trim().toLowerCase(),e=document.getElementById("slsug");if(!e)return;
  slS=q?slKnown().filter(x=>x.n.toLowerCase().includes(q)&&x.n.toLowerCase()!==q).sort((a,b)=>starts(a.n,q)-starts(b.n,q)).slice(0,8):[];
@@ -2465,10 +2473,11 @@ async function slDelete(id){if(!(await showConfirm("Delete this list for both of
 const slInput=(key,ph,fn,idAttr)=>`<div class="l"><div class="li"><input ${idAttr} class="slin" type="text" maxlength="60" placeholder="${ph}" value="${esc(slDraft[key]||"")}" oninput="slDraft['${key}']=this.value" onkeydown="if(event.key=='Enter')${fn}"><button class="pill" onclick="${fn}">Add</button></div></div>`;
 function shopPage(){
  const pn=P[slPartner()],l=slOpen&&slLists().find(x=>x.id==slOpen);
- if(!l){const ls=slOpenLists(),cl=slLists().filter(x=>x.closed);return headB(` style="margin-top:6px" onclick="go('menu')"`,"‹ Menu","Shopping",`Shared by you and ${pn}`)+slInput("new","New list, e.g. Groceries","slCreate()","")+
+ const warn=slErr?`<div class="l" style="margin-bottom:10px"><div class="li"><small class="neg">${/40[13]/.test(slErr)?"Not syncing: the database is refusing shopping lists. Check the Firebase rules.":"Not syncing right now. Check your internet connection."}</small></div></div>`:"";
+ if(!l){const ls=slOpenLists(),cl=slLists().filter(x=>x.closed);return headB(` style="margin-top:6px" onclick="go('menu')"`,"‹ Menu","Shopping",`Shared by you and ${pn}`)+warn+slInput("new","New list, e.g. Groceries","slCreate()","")+
   `<div class="sh">Lists</div><div class="l">${ls.map(x=>{const a=slItems(x),d=a.filter(y=>y.done).length;return `<div class="li" onclick="slOpen='${x.id}';render()"><span><b>${esc(x.name)}</b><br><small>${!x.sent?"Not sent yet":x.sent.by===ME?"Sent to "+pn:"From "+pn}${slSum(a)>0?" · "+mh(slSum(a)):""}</small></span><b>${a.length&&d==a.length?"✓ Done":d+" / "+a.length}</b></div>`}).join("")||`<div class="li"><small>No open lists. Name one above to start.</small></div>`}</div>`+(cl.length?`<div class="sh">Closed</div><div class="l">${cl.map(x=>`<div class="li" onclick="slOpen='${x.id}';render()"><span>${esc(x.name)}</span><small>Closed${slSum(slItems(x))>0?" · "+mh(slSum(slItems(x))):""}</small></div>`).join("")}</div>`:"")}
  const a=slItems(l);
- return headB(` style="margin-top:6px" onclick="slOpen=null;render()"`,"‹ Lists",esc(l.name),`${a.filter(x=>x.done).length} of ${a.length} done`)+(l.closed?"":slForm(l.id))+
+ return headB(` style="margin-top:6px" onclick="slOpen=null;render()"`,"‹ Lists",esc(l.name),`${a.filter(x=>x.done).length} of ${a.length} done`)+warn+(l.closed?"":slForm(l.id))+
  `<div class="sh">Items</div><div class="l">${a.map(x=>`<div class="li"><button class="sltick${x.done?" on":""}" aria-pressed="${!!x.done}" onclick="slTick('${l.id}','${x.id}')"><i>${x.done?"✓":""}</i><span>${esc(x.n)}${(x.q||1)!=1?` ×${x.q}`:""}${x.done?`<small>Done by ${x.by===ME?"you":pn}</small>`:""}</span></button><input class="slin slp" type="number" inputmode="decimal" min="0" step="any" placeholder="Price" aria-label="Price each" value="${x.p||""}" onchange="slPrice('${l.id}','${x.id}',this.value)"><button class="slx" aria-label="Remove item" onclick="slDrop('${l.id}','${x.id}')">✕</button></div>`).join("")||`<div class="li"><small>No items yet.</small></div>`}</div>
  ${a.length?`<div class="l" id="sltot" style="margin-top:10px">${slTot(a)}</div>`:""}
  <div style="margin-top:18px;display:grid;gap:10px">${l.sent||l.closed?"":`<button class="btn" onclick="slSend('${l.id}')">Send to ${pn}</button>`}<button class="btn${l.sent?"":" sec"}" onclick="slClose('${l.id}')">${l.closed?"Reopen list":"Close list"}</button><button class="btn sec" onclick="slDelete('${l.id}')">Delete list</button></div>`;
