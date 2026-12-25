@@ -568,6 +568,8 @@ html.android #v.hasscan{padding-bottom:calc(158px + env(safe-area-inset-bottom,0
 .ai em{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font:700 12px/22px inherit;font-style:normal}
 .sldot{position:relative}.sldot:after{content:attr(data-n);position:absolute;top:2px;right:22%;min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;line-height:17px;text-align:center}
 .li input.slp{flex:none;width:72px;text-align:right}
+.agrid .app:first-child{grid-column:1/-1;flex-direction:row;gap:14px;padding:12px 16px;border-radius:22px;background:color-mix(in srgb,var(--c,#12a150) 14%,transparent);--c:#12a150}
+.agrid .app:first-child b{font-size:17px;text-align:left}
 .li input.slin{text-align:left;flex:1}
 .sltick{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;color:var(--tx);font-size:16px;text-align:left;cursor:pointer;min-width:0}
 .sltick i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--mu);display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff}
@@ -2435,6 +2437,7 @@ const slOpenLists=()=>slLists().filter(l=>!l.closed);
 const slNew=()=>slOpenLists().filter(l=>{const x=slItems(l);return !x.length||x.some(y=>!y.done)}).length;
 const slPath=id=>`shopping/${cpOf(ME)}/${id}`;
 function slDone(){save();render()}
+const slDate=l=>new Date(parseInt(l.id.slice(1,-4),36)).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short",year:"numeric"});
 function slCreate(){const n=(slDraft.new||"").trim();if(!n)return showNotice("Type a name for the list.");const id=slId("l"),l={id,name:n,by:ME};if(!S.shop||S.shop.c!=cpOf(ME))S.shop={c:cpOf(ME),d:{}};S.shop.d[id]=l;slDraft.new="";slOpen=id;wr("PUT",slPath(id),l);slDone()}
 let slS=[],slX={},slVer=0,slErr="",slSeen="",slShown="",slStale=false;
 function slRefresh(){const a=document.activeElement,typing=a&&a.classList.contains("slin"),sig=JSON.stringify([S.shop,slErr]);
@@ -2475,9 +2478,9 @@ function shopPage(){
  const pn=P[slPartner()],l=slOpen&&slLists().find(x=>x.id==slOpen);
  const warn=slErr?`<div class="l" style="margin-bottom:10px"><div class="li"><small class="neg">${/40[13]/.test(slErr)?"Not syncing: the database is refusing shopping lists. Check the Firebase rules.":"Not syncing right now. Check your internet connection."}</small></div></div>`:"";
  if(!l){const ls=slOpenLists(),cl=slLists().filter(x=>x.closed);return headB(` style="margin-top:6px" onclick="go('menu')"`,"‹ Menu","Shopping",`Shared by you and ${pn}`)+warn+slInput("new","New list, e.g. Groceries","slCreate()","")+
-  `<div class="sh">Lists</div><div class="l">${ls.map(x=>{const a=slItems(x),d=a.filter(y=>y.done).length;return `<div class="li" onclick="slOpen='${x.id}';render()"><span><b>${esc(x.name)}</b><br><small>${!x.sent?"Not sent yet":x.sent.by===ME?"Sent to "+pn:"From "+pn}${slSum(a)>0?" · "+mh(slSum(a)):""}</small></span><b>${a.length&&d==a.length?"✓ Done":d+" / "+a.length}</b></div>`}).join("")||`<div class="li"><small>No open lists. Name one above to start.</small></div>`}</div>`+(cl.length?`<div class="sh">Closed</div><div class="l">${cl.map(x=>`<div class="li" onclick="slOpen='${x.id}';render()"><span>${esc(x.name)}</span><small>Closed${slSum(slItems(x))>0?" · "+mh(slSum(slItems(x))):""}</small></div>`).join("")}</div>`:"")}
+  `<div class="sh">Lists</div><div class="l">${ls.map(x=>{const a=slItems(x),d=a.filter(y=>y.done).length;return `<div class="li" onclick="slOpen='${x.id}';render()"><span><b>${esc(x.name)}</b><br><small>${slDate(x)}</small><br><small>${!x.sent?"Not sent yet":x.sent.by===ME?"Sent to "+pn:"From "+pn}${slSum(a)>0?" · "+mh(slSum(a)):""}</small></span><b>${a.length&&d==a.length?"✓ Done":d+" / "+a.length}</b></div>`}).join("")||`<div class="li"><small>No open lists. Name one above to start.</small></div>`}</div>`+(cl.length?`<div class="sh">Closed</div><div class="l">${cl.map(x=>`<div class="li" onclick="slOpen='${x.id}';render()"><span>${esc(x.name)}<br><small>${slDate(x)}</small></span><small>Closed${slSum(slItems(x))>0?" · "+mh(slSum(slItems(x))):""}</small></div>`).join("")}</div>`:"")}
  const a=slItems(l);
- return headB(` style="margin-top:6px" onclick="slOpen=null;render()"`,"‹ Lists",esc(l.name),`${a.filter(x=>x.done).length} of ${a.length} done`)+warn+(l.closed?"":slForm(l.id))+
+ return headB(` style="margin-top:6px" onclick="slOpen=null;render()"`,"‹ Lists",esc(l.name),`${a.filter(x=>x.done).length} of ${a.length} done · Created ${slDate(l)}`)+warn+(l.closed?"":slForm(l.id))+
  `<div class="sh">Items</div><div class="l">${a.map(x=>`<div class="li"><button class="sltick${x.done?" on":""}" aria-pressed="${!!x.done}" onclick="slTick('${l.id}','${x.id}')"><i>${x.done?"✓":""}</i><span>${esc(x.n)}${(x.q||1)!=1?` ×${x.q}`:""}${x.done?`<small>Done by ${x.by===ME?"you":pn}</small>`:""}</span></button><input class="slin slp" type="number" inputmode="decimal" min="0" step="any" placeholder="Price" aria-label="Price each" value="${x.p||""}" onchange="slPrice('${l.id}','${x.id}',this.value)"><button class="slx" aria-label="Remove item" onclick="slDrop('${l.id}','${x.id}')">✕</button></div>`).join("")||`<div class="li"><small>No items yet.</small></div>`}</div>
  ${a.length?`<div class="l" id="sltot" style="margin-top:10px">${slTot(a)}</div>`:""}
  <div style="margin-top:18px;display:grid;gap:10px">${l.sent||l.closed?"":`<button class="btn" onclick="slSend('${l.id}')">Send to ${pn}</button>`}<button class="btn${l.sent?"":" sec"}" onclick="slClose('${l.id}')">${l.closed?"Reopen list":"Close list"}</button><button class="btn sec" onclick="slDelete('${l.id}')">Delete list</button></div>`;
