@@ -559,6 +559,20 @@ html.android #v.hasscan{padding-bottom:calc(158px + env(safe-area-inset-bottom,0
 .btn:active{filter:brightness(.94)}
 .li[onclick]{transition:background-color .18s ease}
 .li[onclick]:active{background:var(--ac2)}
+/* ---- App grid menu + shopping ---- */
+.agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 8px;padding:20px 4px}
+.app{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;color:var(--tx);cursor:pointer;min-width:0}
+.app b{font-size:12.5px;font-weight:600;line-height:1.25;text-align:center}
+.ai{position:relative;width:66px;height:66px;border-radius:19px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 78%,#fff),var(--c));transition:transform .12s}
+.app:active .ai{transform:scale(.92)}
+.ai em{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font:700 12px/22px inherit;font-style:normal}
+.sldot{position:relative}.sldot:after{content:"";position:absolute;top:6px;right:28%;width:9px;height:9px;border-radius:50%;background:var(--red)}
+.li input.slin{text-align:left;flex:1}
+.sltick{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;color:var(--tx);font-size:16px;text-align:left;cursor:pointer;min-width:0}
+.sltick i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--mu);display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff}
+.sltick.on i{background:var(--grn);border-color:var(--grn)}
+.sltick span{overflow-wrap:anywhere}.sltick small{display:block}.sltick.on span{color:var(--mu)}
+.slx{background:none;border:0;color:var(--mu);padding:8px;cursor:pointer}
 </style></head><body><div id="splash"><div class="spl-w"><svg class="spl-ring" viewBox="0 0 120 120"><circle class="spl-bg" cx="60" cy="60" r="54"/><circle class="spl-arc" cx="60" cy="60" r="54"/></svg><span class="spl-e">💸</span><img src="icon.png" alt="" onerror="this.remove()"></div><div class="spl-t">Squad Split</div></div><div class="w" id="v"></div><div class="tabs" id="nav"></div><div id="ovl"></div><div id="chatov"></div><div id="gameov"></div><div id="fab" onclick="openChat()"></div><button id="scanfab" onclick="scStart()" aria-label="Scan product"></button><div id="perov"></div>
 <script>
 const P=["Appal","Uly","Miu","Raya","Aslan","Reesha"],CP=["Appal & Uly","Miu & Raya","Aslan & Reesha"],COL=["#ff9500","#af52de","#30b0c7"],GST=8;
@@ -659,12 +673,13 @@ async function fget(path,q){const r=await fetch(`${DBU}/${path}.json${q?"?"+q:""
 async function pull(force){
  if(inflight>0&&!force)return;
  try{
-  const[b,c,m,pr,cht,bg,nt,gm,sn,pe,rv,rc,pz,inm]=await Promise.all([fget("bills"),fget("cpays"),fget("members"),fget("presence"),fget("chat",CHQ),ME===null?null:fget("budgets/"+cpOf(ME)),fget("nights"),fget("games"),fget("seen"),ME===null?null:fget("personal/"+cpOf(ME)),fget("rsvp"),fget("react"),fget("prices").catch(()=>undefined),fget("itemnames").catch(()=>undefined)]);
+  const[b,c,m,pr,cht,bg,nt,gm,sn,pe,rv,rc,pz,inm,shp]=await Promise.all([fget("bills"),fget("cpays"),fget("members"),fget("presence"),fget("chat",CHQ),ME===null?null:fget("budgets/"+cpOf(ME)),fget("nights"),fget("games"),fget("seen"),ME===null?null:fget("personal/"+cpOf(ME)),fget("rsvp"),fget("react"),fget("prices").catch(()=>undefined),fget("itemnames").catch(()=>undefined),ME===null?null:fget("shopping/"+cpOf(ME)).catch(()=>undefined)]);
+  const sl=shp===undefined||ME===null?S.shop:{c:cpOf(ME),d:shp||{}},slCh=JSON.stringify(sl||null)!==JSON.stringify(S.shop||null);
   const nb=Object.values(b||{}).map(normB).sort((x,y)=>y.id-x.id),nc=Object.values(c||{}).map(normP).sort((x,y)=>x.id-y.id);
   const nn=Object.values(nt||{}).filter(Boolean).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||a.id-b.id);
   const pn=normPer(pe);
   const nz=pz===undefined?(S.prices||[]):Object.values(pz||{}).filter(x=>x&&x.items);
-  const ch=JSON.stringify([nb,nc,m||{}])!==JSON.stringify([S.bills,S.cpays,memb])||JSON.stringify([nn,gm||{}])!==JSON.stringify([S.nights,S.games||{}])||JSON.stringify(pn)!==JSON.stringify(S.per||null)||JSON.stringify(bg&&ME!==null?{[cpOf(ME)]:bg}:{})!==JSON.stringify(S.budgets||{})||JSON.stringify(nz)!==JSON.stringify(S.prices||[])||(inm!==undefined&&JSON.stringify(inm||{})!==JSON.stringify(S.inames||{}));
+  S.shop=sl;const ch=slCh||JSON.stringify([nb,nc,m||{}])!==JSON.stringify([S.bills,S.cpays,memb])||JSON.stringify([nn,gm||{}])!==JSON.stringify([S.nights,S.games||{}])||JSON.stringify(pn)!==JSON.stringify(S.per||null)||JSON.stringify(bg&&ME!==null?{[cpOf(ME)]:bg}:{})!==JSON.stringify(S.budgets||{})||JSON.stringify(nz)!==JSON.stringify(S.prices||[])||(inm!==undefined&&JSON.stringify(inm||{})!==JSON.stringify(S.inames||{}));
   if(inm!==undefined)S.inames=inm||{};S.prices=nz;S.bills=nb;S.cpays=nc;S.nights=nn;S.games=gm||{};S.per=pn;S.budgets=bg&&ME!==null?{[cpOf(ME)]:bg}:{};memb=m||{};lastSync=new Date();save();shMigrate();ctMigrate();
   pres=pr||{};const pc=setChat(cht,sn,rv,rc),on=P.map((_,i)=>isOn(i)?1:0).join(""),oc=on!==lastOn;lastOn=on;fabUpd();
   sweep();const was=live;live=true;ready=true;
@@ -849,7 +864,7 @@ async function sendChat(){
  pendingMsgs=pendingMsgs.filter(p=>p.id!==id);if(e)e.focus();
 }
 const ago=t=>{if(!t)return"Not seen yet";const m=Math.floor((snow()-t)/60000);return m<1?"Just now":m<60?m+" min ago":m<1440?Math.floor(m/60)+" h ago":new Date(t-off).toLocaleDateString([],{day:"numeric",month:"short"})};
-function uiRefresh(){if((tab=="prices"||tab=="items")&&document.activeElement&&(document.activeElement.id=="pq"||document.activeElement.id=="ilq"||/^cn_/.test(document.activeElement.id)))return;if(gameOpen&&!gs&&!gnset)gameRender();if(perOpen&&!pset)perRender();if(tab=="new"&&ME!==null)return;if(sheet)return;render()}
+function uiRefresh(){if(tab=="shop"&&document.activeElement&&document.activeElement.classList.contains("slin"))return;if((tab=="prices"||tab=="items")&&document.activeElement&&(document.activeElement.id=="pq"||document.activeElement.id=="ilq"||/^cn_/.test(document.activeElement.id)))return;if(gameOpen&&!gs&&!gnset)gameRender();if(perOpen&&!pset)perRender();if(tab=="new"&&ME!==null)return;if(sheet)return;render()}
 function wr(method,path,body){
  inflight++;
  return fetch(`${DBU}/${path}.json`,{method,body:body===undefined?undefined:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error(r.status)}).catch(()=>showNotice("Could not save to the server. Check your connection and try again.")).finally(()=>{inflight--;pull(true)});
@@ -2405,19 +2420,41 @@ function applyTheme(){
 function setThemeMode(m){themeMode=m;try{localStorage.setItem("squadmode",m)}catch(e){}applyTheme();render()}
 function setThemeAccent(k){themeAcc=k;try{localStorage.setItem("squadaccent",k)}catch(e){}applyTheme();render()}
 applyTheme();try{const mq=matchMedia("(prefers-color-scheme: dark)");(mq.addEventListener?mq.addEventListener.bind(mq,"change"):mq.addListener.bind(mq))(applyTheme)}catch(e){}
+/* ---- couple shopping lists: shopping/{couple}/{listId} ---- */
+let slOpen=null,slDraft={};
+const slPartner=()=>ME^1,slId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const slItems=l=>Object.values(l.items||{}).sort((a,b)=>a.id.localeCompare(b.id));
+const slData=()=>S.shop&&ME!==null&&S.shop.c==cpOf(ME)?S.shop.d:{};
+const slLists=()=>Object.values(slData()).filter(l=>l&&l.id&&l.name&&(l.by===ME||l.sent)).sort((a,b)=>b.id.localeCompare(a.id));
+const slNew=()=>slLists().filter(l=>l.sent&&l.sent.by!==ME&&slItems(l).some(x=>!x.done)).length;
+const slPath=id=>`shopping/${cpOf(ME)}/${id}`;
+function slDone(){save();render()}
+function slCreate(){const n=(slDraft.new||"").trim();if(!n)return showNotice("Type a name for the list.");const id=slId("l"),l={id,name:n,by:ME};if(!S.shop||S.shop.c!=cpOf(ME))S.shop={c:cpOf(ME),d:{}};S.shop.d[id]=l;slDraft.new="";slOpen=id;wr("PUT",slPath(id),l);slDone()}
+function slAdd(id){const l=slData()[id],n=(slDraft[id]||"").trim();if(!l||!n)return;const k=slId("i"),it={id:k,n};(l.items=l.items||{})[k]=it;slDraft[id]="";wr("PUT",slPath(id)+"/items/"+k,it);slDone();const e=document.getElementById("slin");if(e)e.focus()}
+function slTick(id,k){const it=slData()[id].items[k];it.done=!it.done;it.by=it.done?ME:null;wr("PATCH",slPath(id)+"/items/"+k,{done:it.done,by:it.by});slDone()}
+function slDrop(id,k){delete slData()[id].items[k];wr("DELETE",slPath(id)+"/items/"+k);slDone()}
+function slSend(id){const l=slData()[id];if(!slItems(l).length)return showNotice("Add at least one item first.");l.sent={by:ME,t:Date.now()};wr("PUT",slPath(id)+"/sent",l.sent);slDone();showNotice(`${P[slPartner()]} will see it under Menu, then Shopping.`,"List sent")}
+async function slDelete(id){if(!(await showConfirm("Delete this list for both of you?","Delete list","Delete",true)))return;delete slData()[id];slOpen=null;wr("DELETE",slPath(id));slDone()}
+const slInput=(key,ph,fn,idAttr)=>`<div class="l"><div class="li"><input ${idAttr} class="slin" type="text" maxlength="60" placeholder="${ph}" value="${esc(slDraft[key]||"")}" oninput="slDraft['${key}']=this.value" onkeydown="if(event.key=='Enter')${fn}"><button class="pill" onclick="${fn}">Add</button></div></div>`;
+function shopPage(){
+ const pn=P[slPartner()],l=slOpen&&slLists().find(x=>x.id==slOpen);
+ if(!l){const ls=slLists();return headB(` style="margin-top:6px" onclick="go('menu')"`,"‹ Menu","Shopping",`Shared by you and ${pn}`)+slInput("new","New list, e.g. Groceries","slCreate()","")+
+  `<div class="sh">Lists</div><div class="l">${ls.map(x=>{const a=slItems(x),d=a.filter(y=>y.done).length;return `<div class="li" onclick="slOpen='${x.id}';render()"><span><b>${esc(x.name)}</b><br><small>${!x.sent?"Not sent yet":x.sent.by===ME?"Sent to "+pn:"From "+pn}</small></span><b>${a.length&&d==a.length?"✓ Done":d+" / "+a.length}</b></div>`}).join("")||`<div class="li"><small>No lists yet. Name one above to start.</small></div>`}</div>`}
+ const a=slItems(l);
+ return headB(` style="margin-top:6px" onclick="slOpen=null;render()"`,"‹ Lists",esc(l.name),`${a.filter(x=>x.done).length} of ${a.length} done`)+slInput(l.id,"Add an item, e.g. Milk 2L",`slAdd('${l.id}')`,'id="slin"')+
+ `<div class="sh">Items</div><div class="l">${a.map(x=>`<div class="li"><button class="sltick${x.done?" on":""}" aria-pressed="${!!x.done}" onclick="slTick('${l.id}','${x.id}')"><i>${x.done?"✓":""}</i><span>${esc(x.n)}${x.done?`<small>Done by ${x.by===ME?"you":pn}</small>`:""}</span></button><button class="slx" aria-label="Remove item" onclick="slDrop('${l.id}','${x.id}')">✕</button></div>`).join("")||`<div class="li"><small>No items yet.</small></div>`}</div>
+ <div style="margin-top:18px;display:grid;gap:10px">${l.sent?"":`<button class="btn" onclick="slSend('${l.id}')">Send to ${pn}</button>`}<button class="btn sec" onclick="slDelete('${l.id}')">Delete list</button></div>`;
+}
 function menuPage(){
- const ic=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
- const row=(c,i,t,sub,fn)=>`<button class="mrow" onclick="${fn}"><span class="mi" style="--c:${c}">${ic(i)}</span><span class="mt"><b>${t}</b><small>${sub}</small></span><svg class="mch" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
+ const ic=d=>`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+ const row=(c,i,t,sub,fn,n)=>`<button class="app" onclick="${fn}" title="${sub}"><span class="ai" style="--c:${c}">${ic(i)}${n?`<em>${n}</em>`:""}</span><b>${t}</b></button>`;
  const col=COL[cpOf(ME)]||"var(--ac)";
- return head("Menu",`Choose a section · ${esc(P[ME])}`)+`<div class="sh">Prices &amp; items</div><div class="l mlist">
+ return head("Menu",`Choose a section · ${esc(P[ME])}`)+`<div class="agrid">
+  ${row("#12a150",'<path d="M5 8h14l-1 12H6L5 8zM9 8a3 3 0 0 1 6 0M9 14l2 2 4-4"/>',"Shopping","Lists for you and your partner","slOpen=null;go('shop')",slNew())}
   ${row("#12b886",'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',"Price check","Compare prices across shops","pq='';pxo={};go('prices')")}
   ${row("#5b5bf0",'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',"Item list","Manage items and common names","pq='';pxo={};ilq='';ilo=null;go('items')")}
- </div>
- <div class="sh">Money</div><div class="l mlist">
   ${row("#ff9500",'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',"Squad monthly","Spending and trends by month","go('mon')")}
   ${row("#f0436a",'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>',"Personal budget","Budget, expenses and monthly recurring","openPer()")}
- </div>
- <div class="sh">Account &amp; app</div><div class="l mlist">
   ${row("#4c8bf5",'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',"Account","Profile and connection","go('account')")}
   ${row("#8e8e9f",'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',"App settings","Appearance, alerts and tools","go('settings')")}
  </div>`;
@@ -2545,7 +2582,8 @@ function render(){
  if(ME===null||lg&&lg.mode&&lg.mode.startsWith("chg")){v.innerHTML=loginScreen();nav.innerHTML="";ovl.innerHTML="";fabUpd();return}
  nav.innerHTML=[["dash",`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>`,"Overview"],["new",`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>`,"New Bill"],["game",`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/></svg>`,"Games"],["menu",`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`,"Menu"],["chat",`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>`,"Chat"]].map(([k,i,l])=>`<button class="${tab==k||(k=="dash"&&tab=="hist")?"on":""}" onclick="${k=='chat'?'openChat()':"go('"+k+"')"}"><span>${i}</span>${l}${k=="dash"&&pendMe()?`<em class="bg">${pendMe()}</em>`:""}${k=="chat"?`<em class="bg" id="chatBg" style="display:${unread()?"flex":"none"}">${unread()>99?"99+":unread()}</em>`:""}</button>`).join("");
  {const noNav=(tab=="new"&&!nbPick&&!D.editId)||tab=="prices";nav.style.display=noNav?"none":"";v.classList.toggle("nonav",noNav)}
- v.innerHTML=tab=="dash"?dash():tab=="new"?newBill():tab=="mon"?monthly():tab=="menu"?menuPage():tab=="account"?account():tab=="settings"?appSettingsPage():tab=="prices"?pricePage():tab=="items"?itemsPage():tab=="game"?"":hist();
+ v.innerHTML=tab=="dash"?dash():tab=="new"?newBill():tab=="mon"?monthly():tab=="menu"?menuPage():tab=="shop"?shopPage():tab=="account"?account():tab=="settings"?appSettingsPage():tab=="prices"?pricePage():tab=="items"?itemsPage():tab=="game"?"":hist();
+ const mb=nav.querySelector('[onclick*="menu"]');if(mb)mb.classList.toggle("sldot",slNew()>0);
  const fs=(document.querySelector(".fp .w")||{}).scrollTop||0;
  const hadSheet=!!ovl.firstElementChild;
  ovl.innerHTML=sheetHtml();
