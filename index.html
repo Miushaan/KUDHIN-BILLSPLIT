@@ -566,7 +566,8 @@ html.android #v.hasscan{padding-bottom:calc(158px + env(safe-area-inset-bottom,0
 .ai{position:relative;width:66px;height:66px;border-radius:19px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 78%,#fff),var(--c));transition:transform .12s}
 .app:active .ai{transform:scale(.92)}
 .ai em{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font:700 12px/22px inherit;font-style:normal}
-.sldot{position:relative}.sldot:after{content:"";position:absolute;top:6px;right:28%;width:9px;height:9px;border-radius:50%;background:var(--red)}
+.sldot{position:relative}.sldot:after{content:attr(data-n);position:absolute;top:2px;right:22%;min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;line-height:17px;text-align:center}
+.li input.slp{flex:none;width:72px;text-align:right}
 .li input.slin{text-align:left;flex:1}
 .sltick{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;color:var(--tx);font-size:16px;text-align:left;cursor:pointer;min-width:0}
 .sltick i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--mu);display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff}
@@ -1963,6 +1964,7 @@ function pExpPage(){
  return `<div class="fp"><div class="w pw">
   ${headB('style="margin-top:6px" onclick="expBack()"','‹ Back',x.id?"Edit expense":"Add expense",`${CP[mc]} · counts toward your personal budget`)}
   ${seg([["gen","General Expense"],["split","Couple Bill Split"],["bill","Bill by Shop"]],x.mode,"((v)=>{pset.mode=v;perRender()})")}
+  ${slPick(x)}
   ${body}
   <div class="row2" style="margin-top:16px">${x.id?'<button class="btn red" onclick="delExp()">Delete</button>':`<button class="btn sec" onclick="expBack()">Cancel</button>`}<button class="btn" onclick="saveExp()">${x.id?"Save changes":"Save expense"}</button></div>
  </div></div>`;
@@ -2277,6 +2279,7 @@ async function saveExp(){
  if(isBill){
   if(!(pset.note||"").trim())return showNotice("Enter the shop name.");
   if(!pset.sitems.length)return showNotice("Add at least one item.");
+  if(pset.used&&pset.sitems.some(i=>!(+i.pr>0)))return showNotice("Enter a price for every item, or remove the ones without one.");
   if(!(+pset.gstPct>=0))return showNotice("Enter a valid GST % (0 if none).");
   const r=shCalc(pset),rc=+pset.recTotal||0;a=r.tot;
   if(!(a>0))return showNotice("Total must be greater than 0.");
@@ -2286,6 +2289,7 @@ async function saveExp(){
  }else if(!isSplit){
   a=+pset.amount;if(!(a>0))return showNotice("Enter the amount.");
  }else{
+  if(pset.used&&pset.items.some(i=>!(+i.p>0)))return showNotice("Enter a price for every item, or remove the ones without one.");
   if(!pset.items.some(i=>+i.p>0))return showNotice("Add at least one item with a price.");
   if(pset.items.some(i=>+i.p>0&&!i.w.length))return showNotice("Pick at least one partner for every item.");
   const r=pSplitCalc(pset);a=r.tot;
@@ -2426,11 +2430,32 @@ const slPartner=()=>ME^1,slId=p=>p+Date.now().toString(36)+Math.random().toStrin
 const slItems=l=>Object.values(l.items||{}).sort((a,b)=>a.id.localeCompare(b.id));
 const slData=()=>S.shop&&ME!==null&&S.shop.c==cpOf(ME)?S.shop.d:{};
 const slLists=()=>Object.values(slData()).filter(l=>l&&l.id&&l.name&&(l.by===ME||l.sent)).sort((a,b)=>b.id.localeCompare(a.id));
-const slNew=()=>slLists().filter(l=>l.sent&&l.sent.by!==ME&&slItems(l).some(x=>!x.done)).length;
+const slOpenLists=()=>slLists().filter(l=>!l.closed);
+const slNew=()=>slOpenLists().filter(l=>{const x=slItems(l);return !x.length||x.some(y=>!y.done)}).length;
 const slPath=id=>`shopping/${cpOf(ME)}/${id}`;
 function slDone(){save();render()}
 function slCreate(){const n=(slDraft.new||"").trim();if(!n)return showNotice("Type a name for the list.");const id=slId("l"),l={id,name:n,by:ME};if(!S.shop||S.shop.c!=cpOf(ME))S.shop={c:cpOf(ME),d:{}};S.shop.d[id]=l;slDraft.new="";slOpen=id;wr("PUT",slPath(id),l);slDone()}
-function slAdd(id){const l=slData()[id],n=(slDraft[id]||"").trim();if(!l||!n)return;const k=slId("i"),it={id:k,n};(l.items=l.items||{})[k]=it;slDraft[id]="";wr("PUT",slPath(id)+"/items/"+k,it);slDone();const e=document.getElementById("slin");if(e)e.focus()}
+let slS=[],slX={};
+function slKnown(){const seen={},o=[];[...pastShopItems(),...pastItems().map(x=>({n:x.n,uh:x.unitIncl,uom:"NOS"}))].forEach(x=>{const k=x.n.toLowerCase();if(!seen[k]){seen[k]=1;o.push(x)}});return o}
+function slSug(id){const q=(slDraft[id]||"").trim().toLowerCase(),e=document.getElementById("slsug");if(!e)return;
+ slS=q?slKnown().filter(x=>x.n.toLowerCase().includes(q)&&x.n.toLowerCase()!==q).sort((a,b)=>starts(a.n,q)-starts(b.n,q)).slice(0,8):[];
+ e.style.display=slS.length?"block":"none";
+ e.innerHTML=slS.map((x,i)=>`<div class="li" onclick="slUse('${id}',${i})"><span>${esc(x.n)}</span>${x.uh>0?`<span class="mu">${mh(x.uh)}</span>`:""}</div>`).join("")}
+function slUse(id,i){const x=slS[i];if(!x)return;slDraft[id]=x.n;slX={id,n:x.n,uom:x.uom};if(x.uh>0)slDraft[id+"p"]=String(+(+x.uh).toFixed(2));render()}
+function slAdd(id){const l=slData()[id],n=(slDraft[id]||"").trim();if(!l||!n)return;const k=slId("i"),it={id:k,n,q:+slDraft[id+"q"]>0?+slDraft[id+"q"]:1};
+ if(+slDraft[id+"p"]>0)it.p=+slDraft[id+"p"];if(slX.id==id&&slX.n==n)it.uom=slX.uom;
+ (l.items=l.items||{})[k]=it;slDraft[id]=slDraft[id+"q"]=slDraft[id+"p"]="";wr("PUT",slPath(id)+"/items/"+k,it);slDone();const e=document.getElementById("slin");if(e)e.focus()}
+function slPrice(id,k,v){const it=slData()[id].items[k];it.p=+v>0?+v:null;save();wr("PATCH",slPath(id)+"/items/"+k,{p:it.p})}
+function slClose(id){const l=slData()[id];l.closed=l.closed?null:{by:ME,t:Date.now()};wr(l.closed?"PUT":"DELETE",slPath(id)+"/closed",l.closed||undefined);slDone()}
+const slForm=id=>`<div style="position:relative"><div class="l vis"><div class="li"><input id="slin" class="slin" type="text" autocomplete="off" maxlength="60" placeholder="Item, e.g. Milk 2L" value="${esc(slDraft[id]||"")}" oninput="slDraft['${id}']=this.value;slSug('${id}')"></div>
+ <div class="li"><input class="slin" type="number" inputmode="decimal" min="0" step="any" placeholder="Qty (1)" value="${esc(slDraft[id+"q"]||"")}" oninput="slDraft['${id}q']=this.value"><input class="slin" type="number" inputmode="decimal" min="0" step="any" placeholder="Price each (optional)" value="${esc(slDraft[id+"p"]||"")}" oninput="slDraft['${id}p']=this.value"><button class="pill" onclick="slAdd('${id}')">Add</button></div></div><div id="slsug" class="dd"></div></div>`;
+function slPick(x){const ls=slOpenLists().filter(l=>slItems(l).length&&!(x.used||[]).includes(l.id));
+ return ls.length?`<div class="sh">Shopping list</div><div class="l"><div class="li"><select onchange="slImport(this.value)"><option value="">Add items from a list…</option>${ls.map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join("")}</select></div></div><div class="mu" style="margin:6px 12px">Adds the ticked items, or all items if none are ticked.</div>`:""}
+function slImport(id){const l=slData()[id];if(!l||!pset)return;const all=slItems(l),done=all.filter(x=>x.done),use=done.length?done:all,mc=cpOf(ME),up=x=>x.n.toUpperCase(),line=x=>+((+x.p||0)*(x.q||1)).toFixed(2);
+ if(pset.mode=="split")pset.items.push(...use.map(x=>({n:up(x),p:line(x),q:x.q||1,pm:"bill",w:[2*mc,2*mc+1]})));
+ else{pset.mode="bill";pset.sitems.push(...use.map(x=>({n:up(x),pm:"bill",pr:x.p?String(line(x)):"",q:String(x.q||1),uom:x.uom||"NOS",gp:""})))}
+ (pset.used=pset.used||[]).push(id);perRender();
+ const miss=use.filter(x=>!x.p).length;if(miss)showNotice(`${miss} item${miss>1?"s have":" has"} no price. Tap each one to enter it before saving.`,"Prices needed")}
 function slTick(id,k){const it=slData()[id].items[k];it.done=!it.done;it.by=it.done?ME:null;wr("PATCH",slPath(id)+"/items/"+k,{done:it.done,by:it.by});slDone()}
 function slDrop(id,k){delete slData()[id].items[k];wr("DELETE",slPath(id)+"/items/"+k);slDone()}
 function slSend(id){const l=slData()[id];if(!slItems(l).length)return showNotice("Add at least one item first.");l.sent={by:ME,t:Date.now()};wr("PUT",slPath(id)+"/sent",l.sent);slDone();showNotice(`${P[slPartner()]} will see it under Menu, then Shopping.`,"List sent")}
@@ -2438,12 +2463,12 @@ async function slDelete(id){if(!(await showConfirm("Delete this list for both of
 const slInput=(key,ph,fn,idAttr)=>`<div class="l"><div class="li"><input ${idAttr} class="slin" type="text" maxlength="60" placeholder="${ph}" value="${esc(slDraft[key]||"")}" oninput="slDraft['${key}']=this.value" onkeydown="if(event.key=='Enter')${fn}"><button class="pill" onclick="${fn}">Add</button></div></div>`;
 function shopPage(){
  const pn=P[slPartner()],l=slOpen&&slLists().find(x=>x.id==slOpen);
- if(!l){const ls=slLists();return headB(` style="margin-top:6px" onclick="go('menu')"`,"‹ Menu","Shopping",`Shared by you and ${pn}`)+slInput("new","New list, e.g. Groceries","slCreate()","")+
-  `<div class="sh">Lists</div><div class="l">${ls.map(x=>{const a=slItems(x),d=a.filter(y=>y.done).length;return `<div class="li" onclick="slOpen='${x.id}';render()"><span><b>${esc(x.name)}</b><br><small>${!x.sent?"Not sent yet":x.sent.by===ME?"Sent to "+pn:"From "+pn}</small></span><b>${a.length&&d==a.length?"✓ Done":d+" / "+a.length}</b></div>`}).join("")||`<div class="li"><small>No lists yet. Name one above to start.</small></div>`}</div>`}
+ if(!l){const ls=slOpenLists(),cl=slLists().filter(x=>x.closed);return headB(` style="margin-top:6px" onclick="go('menu')"`,"‹ Menu","Shopping",`Shared by you and ${pn}`)+slInput("new","New list, e.g. Groceries","slCreate()","")+
+  `<div class="sh">Lists</div><div class="l">${ls.map(x=>{const a=slItems(x),d=a.filter(y=>y.done).length;return `<div class="li" onclick="slOpen='${x.id}';render()"><span><b>${esc(x.name)}</b><br><small>${!x.sent?"Not sent yet":x.sent.by===ME?"Sent to "+pn:"From "+pn}</small></span><b>${a.length&&d==a.length?"✓ Done":d+" / "+a.length}</b></div>`}).join("")||`<div class="li"><small>No open lists. Name one above to start.</small></div>`}</div>`+(cl.length?`<div class="sh">Closed</div><div class="l">${cl.map(x=>`<div class="li" onclick="slOpen='${x.id}';render()"><span>${esc(x.name)}</span><small>Closed</small></div>`).join("")}</div>`:"")}
  const a=slItems(l);
- return headB(` style="margin-top:6px" onclick="slOpen=null;render()"`,"‹ Lists",esc(l.name),`${a.filter(x=>x.done).length} of ${a.length} done`)+slInput(l.id,"Add an item, e.g. Milk 2L",`slAdd('${l.id}')`,'id="slin"')+
- `<div class="sh">Items</div><div class="l">${a.map(x=>`<div class="li"><button class="sltick${x.done?" on":""}" aria-pressed="${!!x.done}" onclick="slTick('${l.id}','${x.id}')"><i>${x.done?"✓":""}</i><span>${esc(x.n)}${x.done?`<small>Done by ${x.by===ME?"you":pn}</small>`:""}</span></button><button class="slx" aria-label="Remove item" onclick="slDrop('${l.id}','${x.id}')">✕</button></div>`).join("")||`<div class="li"><small>No items yet.</small></div>`}</div>
- <div style="margin-top:18px;display:grid;gap:10px">${l.sent?"":`<button class="btn" onclick="slSend('${l.id}')">Send to ${pn}</button>`}<button class="btn sec" onclick="slDelete('${l.id}')">Delete list</button></div>`;
+ return headB(` style="margin-top:6px" onclick="slOpen=null;render()"`,"‹ Lists",esc(l.name),`${a.filter(x=>x.done).length} of ${a.length} done`)+(l.closed?"":slForm(l.id))+
+ `<div class="sh">Items</div><div class="l">${a.map(x=>`<div class="li"><button class="sltick${x.done?" on":""}" aria-pressed="${!!x.done}" onclick="slTick('${l.id}','${x.id}')"><i>${x.done?"✓":""}</i><span>${esc(x.n)}${(x.q||1)!=1?` ×${x.q}`:""}${x.done?`<small>Done by ${x.by===ME?"you":pn}</small>`:""}</span></button><input class="slin slp" type="number" inputmode="decimal" min="0" step="any" placeholder="Price" aria-label="Price each" value="${x.p||""}" onchange="slPrice('${l.id}','${x.id}',this.value)"><button class="slx" aria-label="Remove item" onclick="slDrop('${l.id}','${x.id}')">✕</button></div>`).join("")||`<div class="li"><small>No items yet.</small></div>`}</div>
+ <div style="margin-top:18px;display:grid;gap:10px">${l.sent||l.closed?"":`<button class="btn" onclick="slSend('${l.id}')">Send to ${pn}</button>`}<button class="btn${l.sent?"":" sec"}" onclick="slClose('${l.id}')">${l.closed?"Reopen list":"Close list"}</button><button class="btn sec" onclick="slDelete('${l.id}')">Delete list</button></div>`;
 }
 function menuPage(){
  const ic=d=>`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -2583,7 +2608,7 @@ function render(){
  nav.innerHTML=[["dash",`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>`,"Overview"],["new",`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>`,"New Bill"],["game",`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/></svg>`,"Games"],["menu",`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`,"Menu"],["chat",`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>`,"Chat"]].map(([k,i,l])=>`<button class="${tab==k||(k=="dash"&&tab=="hist")?"on":""}" onclick="${k=='chat'?'openChat()':"go('"+k+"')"}"><span>${i}</span>${l}${k=="dash"&&pendMe()?`<em class="bg">${pendMe()}</em>`:""}${k=="chat"?`<em class="bg" id="chatBg" style="display:${unread()?"flex":"none"}">${unread()>99?"99+":unread()}</em>`:""}</button>`).join("");
  {const noNav=(tab=="new"&&!nbPick&&!D.editId)||tab=="prices";nav.style.display=noNav?"none":"";v.classList.toggle("nonav",noNav)}
  v.innerHTML=tab=="dash"?dash():tab=="new"?newBill():tab=="mon"?monthly():tab=="menu"?menuPage():tab=="shop"?shopPage():tab=="account"?account():tab=="settings"?appSettingsPage():tab=="prices"?pricePage():tab=="items"?itemsPage():tab=="game"?"":hist();
- const mb=nav.querySelector('[onclick*="menu"]');if(mb)mb.classList.toggle("sldot",slNew()>0);
+ const mb=nav.querySelector('[onclick*="menu"]');if(mb){const n=slNew();mb.classList.toggle("sldot",n>0);mb.dataset.n=n};
  const fs=(document.querySelector(".fp .w")||{}).scrollTop||0;
  const hadSheet=!!ovl.firstElementChild;
  ovl.innerHTML=sheetHtml();
